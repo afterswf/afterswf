@@ -1,8 +1,8 @@
-///<reference path="../../../build/stagegl-renderer.next.d.ts" />
+///<reference path="../../build/stagegl-renderer.next.d.ts" />
 //<reference path="../../../src/Away3D.ts" />
 var tests;
 (function (tests) {
-    (function (library) {
+    (function (parsers) {
         var View = away.containers.View;
 
         var AssetEvent = away.events.AssetEvent;
@@ -95,8 +95,8 @@ var tests;
             };
             return AWDParserTest;
         })();
-        library.AWDParserTest = AWDParserTest;
-    })(tests.library || (tests.library = {}));
-    var library = tests.library;
+        parsers.AWDParserTest = AWDParserTest;
+    })(tests.parsers || (tests.parsers = {}));
+    var parsers = tests.parsers;
 })(tests || (tests = {}));
 //# sourceMappingURL=AWDParserTest.js.map
