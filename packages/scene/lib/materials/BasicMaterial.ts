@@ -11,6 +11,7 @@ import IRenderObject				= require("awayjs-display/lib/pool/IRenderObject");
  */
 class BasicMaterial extends MaterialBase implements IRenderObjectOwner
 {
+    private _preserveAlpha:boolean = false;
 	/**
 	 * Creates a new BasicMaterial object.
 	 *
@@ -36,6 +37,20 @@ class BasicMaterial extends MaterialBase implements IRenderObjectOwner
 			this.alpha = (smoothAlpha == null)? 1 : Number(smoothAlpha);
 		}
 	}
+    /**
+     * Indicates whether alpha should be preserved - defaults to false
+     */
+    public get preserveAlpha():boolean
+    {
+        return this._preserveAlpha;
+    }
+    public set preserveAlpha(value:boolean)
+    {
+        if (this._preserveAlpha == value)
+            return;
+        this._preserveAlpha = value;
+        this._pInvalidateRenderObject();
+    }
 
 	/**
 	 *
