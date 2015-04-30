@@ -4,7 +4,6 @@ import IAsset						= require("awayjs-core/lib/library/IAsset");
 import URLLoader					= require("awayjs-core/lib/net/URLLoader");
 import URLRequest					= require("awayjs-core/lib/net/URLRequest");
 import LoaderEvent					= require("awayjs-core/lib/events/LoaderEvent");
-import Texture2DBase				= require("awayjs-core/lib/textures/Texture2DBase");
 import RequestAnimationFrame		= require("awayjs-core/lib/utils/RequestAnimationFrame");
 
 import View							= require("awayjs-display/lib/containers/View");
