@@ -13,7 +13,7 @@ interface IDisplayObjectNode extends INode
 
 	displayObject:DisplayObject;
 
-	isContainerNode:boolean;
+	isSceneGraphNode:boolean;
 }
 
 export = IDisplayObjectNode;
