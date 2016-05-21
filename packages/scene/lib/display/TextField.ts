@@ -1,31 +1,32 @@
-import {AttributesBuffer}				from "awayjs-core/lib/attributes/AttributesBuffer";
+import {AttributesBuffer}			from "awayjs-core/lib/attributes/AttributesBuffer";
 import {AttributesView}				from "awayjs-core/lib/attributes/AttributesView";
-import {Float2Attributes}				from "awayjs-core/lib/attributes/Float2Attributes";
-import {Byte4Attributes}				from "awayjs-core/lib/attributes/Byte4Attributes";
-import {Matrix3D}						from "awayjs-core/lib/geom/Matrix3D";
+import {Float2Attributes}			from "awayjs-core/lib/attributes/Float2Attributes";
+import {Byte4Attributes}			from "awayjs-core/lib/attributes/Byte4Attributes";
+import {Matrix3D}					from "awayjs-core/lib/geom/Matrix3D";
 import {Matrix}						from "awayjs-core/lib/geom/Matrix";
 import {ColorTransform}				from "awayjs-core/lib/geom/ColorTransform";
 import {Rectangle}					from "awayjs-core/lib/geom/Rectangle";
-import {Vector3D}						from "awayjs-core/lib/geom/Vector3D";
+import {Vector3D}					from "awayjs-core/lib/geom/Vector3D";
 import {Sampler2D}					from "awayjs-core/lib/image/Sampler2D";
 
 import {HierarchicalProperties}		from "../base/HierarchicalProperties";
 import {Style}						from "../base/Style";
 import {DisplayObject}				from "../display/DisplayObject";
 import {AntiAliasType}				from "../text/AntiAliasType";
-import {GridFitType}					from "../text/GridFitType";
+import {GridFitType}				from "../text/GridFitType";
 import {TextFieldAutoSize}			from "../text/TextFieldAutoSize";
 import {TextFieldType}				from "../text/TextFieldType";
 import {TextFormat}					from "../text/TextFormat";
-import {TextInteractionMode}			from "../text/TextInteractionMode";
-import {TextLineMetrics}				from "../text/TextLineMetrics";
+import {TextInteractionMode}		from "../text/TextInteractionMode";
+import {TextLineMetrics}			from "../text/TextLineMetrics";
 import {Sprite}						from "../display/Sprite";
-import {Graphics}						from "../graphics/Graphics";
-import {Graphic}						from "../graphics/Graphic";
-import {ElementsBase}					from "../graphics/ElementsBase";
-import {TriangleElements}				from "../graphics/TriangleElements";
+import {Graphics}					from "../graphics/Graphics";
+import {Graphic}					from "../graphics/Graphic";
+import {ElementsBase}				from "../graphics/ElementsBase";
+import {TriangleElements}			from "../graphics/TriangleElements";
 import {TesselatedFontChar}			from "../text/TesselatedFontChar";
-import {TextFormatAlign}				from "../text/TextFormatAlign";
+import {TextFormatAlign}			from "../text/TextFormatAlign";
+import {TesselatedFontTable}		from "../text/TesselatedFontTable";
 import {DisplayObjectContainer}		from "../display/DisplayObjectContainer";
 
 /**
@@ -845,19 +846,24 @@ export class TextField extends Sprite
 			this._textElements = null;
 		}
 
-
 		if(this._text == "")
 			return;
 
 		var numVertices:number = 0;
 		var elements:TriangleElements;
+		var thisFormat:TesselatedFontTable=<TesselatedFontTable>this._textFormat.font_table;
 
-		var char_scale:number=this._textFormat.size/this._textFormat.font_table.get_font_em_size();
+		var fallbackFormat:TesselatedFontTable=null;
+		if (this._textFormat.fallback_font_table)
+			fallbackFormat = <TesselatedFontTable>this._textFormat.fallback_font_table;
+
+
+		var char_scale:number=this._textFormat.size/thisFormat.get_font_em_size();
 		var y_offset:number=0;
 		var prev_char:TesselatedFontChar = null;
 		var j:number = 0;
 		var k:number = 0;
-		var whitespace_width=(this._textFormat.font_table.get_whitespace_width() * char_scale)+this._textFormat.letterSpacing;
+		var whitespace_width=(thisFormat.get_whitespace_width() * char_scale)+this._textFormat.letterSpacing;
 		var textlines:Array<string> = this.text.toString().split("\\n");
 		var final_lines_chars:Array<Array<TesselatedFontChar>> = [];
 		var final_lines_char_scale:Array<Array<number>> = [];
@@ -881,12 +887,12 @@ export class TextField extends Sprite
 				var word_chars_scale:Array<number> = [];
 				var c_cnt:number = 0;
 				for (var w = 0; w < words[i].length; w++) {
-					char_scale = this._textFormat.size / this._textFormat.font_table.get_font_em_size();
-					var this_char:TesselatedFontChar = <TesselatedFontChar> this._textFormat.font_table.getChar(words[i].charCodeAt(w).toString());
+					char_scale = this._textFormat.size / thisFormat.get_font_em_size();
+					var this_char:TesselatedFontChar = <TesselatedFontChar> thisFormat.getChar(words[i].charCodeAt(w).toString());
 					if (this_char == null) {
-						if (this._textFormat.fallback_font_table) {
-							char_scale = this._textFormat.size / this._textFormat.fallback_font_table.get_font_em_size();
-							this_char = this._textFormat.fallback_font_table.getChar(words[i].charCodeAt(w).toString());
+						if (fallbackFormat) {
+							char_scale = this._textFormat.size / fallbackFormat.get_font_em_size();
+							this_char = fallbackFormat.getChar(words[i].charCodeAt(w).toString());
 						}
 					}
 					if (this_char != null) {
@@ -912,7 +918,7 @@ export class TextField extends Sprite
 					}
 					else {
 						// if no char-elements was found, we insert a "space"
-						//x_offset += this._textFormat.font_table.get_font_em_size() * char_scale;
+						//x_offset += thisFormat.get_font_em_size() * char_scale;
 						word_width += whitespace_width;
 					}
 					word_chars_scale[c_cnt] = char_scale;
@@ -961,7 +967,7 @@ export class TextField extends Sprite
 			}
 		}
 
-		y_offset=2+(this._textFormat.font_table.ascent-this._textFormat.font_table.get_font_em_size())*char_scale;
+		y_offset=2+(thisFormat.ascent-thisFormat.get_font_em_size())*char_scale;
 
 		var vertices:Float32Array = new Float32Array(numVertices*3);
 
@@ -1018,8 +1024,8 @@ export class TextField extends Sprite
 			}
 			// hack for multiline textfield in icycle.
 
-			y_offset+=(this._textFormat.font_table.ascent + this._textFormat.font_table.descent)*char_scale;
-			//y_offset+=(this._textFormat.font_table.get_font_em_size()-this._textFormat.font_table.descent)*char_scale;
+			y_offset+=(thisFormat.ascent + thisFormat.descent)*char_scale;
+			//y_offset+=(thisFormat.get_font_em_size()-thisFormat.descent)*char_scale;
 			y_offset+= this._textFormat.leading;
 
 

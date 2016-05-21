@@ -44,11 +44,11 @@ export class TesselatedFontChar
 	/**
 	 * the char_codes that this geom has kerning set for
 	 */
-	public kerningCharCodes:Array<number>=new Array<number>();
+	public kerningCharCodes:Array<number>=[];
 	/**
 	 * the kerning values per char_code
 	 */
-	public kerningValues:Array<number>=new Array<number>();
+	public kerningValues:Array<number>=[];
 
 
 	constructor(elements:TriangleElements)
