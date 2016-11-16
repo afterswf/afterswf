@@ -11,9 +11,9 @@ import {IRenderable}						from "../base/IRenderable";
 export class RenderableEvent extends EventBase
 {
 	/**
-	 * Dispatched when a Renderable owners's render object owner has been updated.
+	 * Dispatched when a Renderable has been updated.
 	 */
-	public static INVALIDATE_SURFACE:string = "invalidateRenderable";
+	public static INVALIDATE_MATERIAL:string = "invalidateMaterial";
 
 	/**
 	 *
