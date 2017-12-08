@@ -33,6 +33,7 @@ export class TesselatedFontChar
 	 * The width of the char
 	 */
 	public char_width:number;
+	public glyph_idx:number;
 
 	/**
 	 * Elements for this char
