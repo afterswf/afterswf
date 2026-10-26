@@ -114,15 +114,25 @@ How they get into the bundle:
   `tsconfig.json` `paths` does the same for type-checking — without these
   the bundle gets duplicate copies (and TS reports bogus `IAVMHandler`
   mismatches between the two `@awayjs/scene`s).
-Known gaps, for another day:
 
+Known gaps, for after the next round of user testing:
+
+- **swf-loader isn't wired in yet.** The `afterswf/swf-loader` fork is set
+  up like the others (`main`, `@afterswf/swf-loader`, cloned to
+  `../swf-loader`) but unpublished, and nothing uses it. Its `main` is
+  upstream's 0.4.135, the same code embed bundles from npm now. To wire it in:
+  - link it in this repo's `devDependencies`
+    (`"@awayfl/swf-loader": "file:../swf-loader"`) and rebuild
+  - once it's published, point the other forks' `@awayfl/swf-loader` peer
+    and dev dependencies at `npm:@afterswf/swf-loader@^0.4.135`
+  - add it to this file's fork lists and build steps, and to RELEASING.md's
+    table and publish order (after scene, before avm2)
 - **Stage alignment** (`salign`, `Stage.align`) does nothing: swf-loader's
   `AVMStage.resizeStageInternal` always centres a scaled stage, `noScale`
   is always top-left, and `exactFit` crops like `noBorder`. It logs "Stage:
   only implemented StageAlign is TOP_LEFT" on every resize, as avm1 sets
-  `align = 'T'`. Needs the `afterswf/swf-loader` fork (cloned to
-  `../swf-loader`, not linked yet); don't silence it from avm1, as AS1/2's
-  default should be centred (`''`).
+  `align = 'T'`. Fix it in the swf-loader fork once it's wired in; don't
+  silence it from avm1, as AS1/2's default should be centred (`''`).
 - **Password fields** show their text: scene's `TextField.displayAsPassword`
   is stored but never used.
 - **Mouse wheel** over the player also scrolls a scrollable page; Flash
