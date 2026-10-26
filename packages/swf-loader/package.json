@@ -16,6 +16,7 @@
     "rollup": "rollup -c",
     "tsc": "tsc",
     "tsc:build": "npm run tsc || exit 0",
+    "prepare": "npm run tsc:build",
     "clean": "npm cache clean && npm run rimraf -- node_modules dist bundle",
     "clean:dist": "npm run rimraf -- dist bundle",
     "watch": "npm run tsc -- --w",
