@@ -1,0 +1,1 @@
+export const nativeFunctions: Record<string, Function> = {};
