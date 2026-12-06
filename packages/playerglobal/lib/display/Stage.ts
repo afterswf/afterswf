@@ -334,7 +334,7 @@ export class Stage extends DisplayObjectContainer {
 	//---------------------------original as3 properties / methods:
 
 	public get mouseX (): number {
-		return AVMStage.instance().getLocalMouseX(AVMStage.instance().view.getNode(this.adaptee)) | 0;
+		return AVMStage.instance().getLocalMouseX(AVMStage.instance().getNode(this.adaptee)) | 0;
 	}
 
 	/**
@@ -344,7 +344,7 @@ export class Stage extends DisplayObjectContainer {
 	 * non-rotated any.
 	 */
 	public get mouseY (): number {
-		return AVMStage.instance().getLocalMouseY(AVMStage.instance().view.getNode(this.adaptee)) | 0;
+		return AVMStage.instance().getLocalMouseY(AVMStage.instance().getNode(this.adaptee)) | 0;
 	}
 
 	public set accessibilityImplementation (value: any) {
@@ -1025,9 +1025,10 @@ export class Stage extends DisplayObjectContainer {
 	public get numChildren(): number {return 0;}
 	public set width (value: number) {}
 	public get width(): number {
-		const descriptor = Object.getOwnPropertyDescriptor(DisplayObject.prototype, "width");
+		const descriptor = Object.getOwnPropertyDescriptor(DisplayObject.prototype, 'width');
 		return descriptor?.get?.call(this);
 	}
+
 	public set height (value: number) {}
 	public get height(): number {return 0;}
 	public set opaqueBackground (value: number) {}

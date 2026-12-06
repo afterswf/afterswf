@@ -290,6 +290,9 @@ export class LoaderInfo extends EventDispatcher {
 
 		this._url = new URL(event.url, document.baseURI).href;
 
+		const progressEvent = new (<SecurityDomain> this.sec).flash.events.ProgressEvent(ProgressEvent.PROGRESS, false, false, this._bytesLoaded,  this._bytesTotal);
+		progressEvent.currentTarget = this;
+		this.dispatchEvent(progressEvent);
 		LoaderInfoCompleteQueue.addQueue(this);
 	}
 
@@ -468,8 +471,8 @@ export class LoaderInfo extends EventDispatcher {
 	 *               requested information.
 	 */
 	public get height(): number {
-		const node = AVMStage.instance().view.getNode(this._container);
-		const box: Box = PickGroup.getInstance().getBoundsPicker(node).getBoxBounds(node);
+		const node = AVMStage.instance().getNode(this._container);
+		const box: Box = PickGroup.getPool(AVMStage.instance().view).getBoundsPicker(node).getBoxBounds(node);
 
 		return (box == null) ? 0 : box.height;
 
@@ -710,8 +713,8 @@ export class LoaderInfo extends EventDispatcher {
 	 *               requested information.
 	 */
 	public get width(): number {
-		const node = AVMStage.instance().view.getNode(this._container);
-		const box: Box = PickGroup.getInstance().getBoundsPicker(node).getBoxBounds(node);
+		const node = AVMStage.instance().getNode(this._container);
+		const box: Box = PickGroup.getPool(AVMStage.instance().view).getBoundsPicker(node).getBoxBounds(node);
 
 		return (box == null) ? 0 : box.width;
 	}
