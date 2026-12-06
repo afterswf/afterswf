@@ -21,16 +21,16 @@ better drop-in replacement for the original SWFObject.
 
 | Feature | What you get | Package |
 |---|---|---|
-| Flash Remoting | `NetConnection.connect()` and `call()` work with HTTP(S) AMF gateways such as Zend_Amf and AMFPHP. Set `self.__AWAYFL_AMF_DEBUG = true` to log the traffic | [playerglobal](https://github.com/afterswf/playerglobal) |
-| FlashVars | Available as `loaderInfo.parameters` in AS3 and as `_root` variables in AS1/2, along with any query string parameters in the SWF's URL | [playerglobal](https://github.com/afterswf/playerglobal), [avm1](https://github.com/afterswf/avm1) |
-| `flash.utils.Proxy` | Subclasses' `flash_proxy` overrides are found, so dynamic property access works instead of throwing errors #2088–#2096 | [avm2](https://github.com/afterswf/avm2) |
-| Lines | Miter, bevel and round joints and square and round caps render as in Flash, without notches at the corners, and `lineStyle` alpha is limited to 0–1 | [graphics](https://github.com/afterswf/graphics), [playerglobal](https://github.com/afterswf/playerglobal) |
-| Colour transforms | Colours are clamped as in Flash, so an alpha above 1 no longer distorts them | [renderer](https://github.com/afterswf/renderer) |
-| HTML text | Entities such as `&amp;`, `&lt;` and `&#163;` in `htmlText` display as in Flash | [scene](https://github.com/afterswf/scene) |
-| Event targets | Events from an aggregated `EventDispatcher` report the right `currentTarget`, which GreenSock relies on | [playerglobal](https://github.com/afterswf/playerglobal) |
-| Mouse cursors | `flash.ui.MouseCursorData` is available, so `Mouse.registerCursor` works | [playerglobal](https://github.com/afterswf/playerglobal) |
-| Removing children | `removeChild` no longer throws error #2025 for children that have already been detached internally, which could stop playback | [playerglobal](https://github.com/afterswf/playerglobal) |
-| AS1/2 | SWFs loaded with `loadMovie` use their own symbols, `setNewTextFormat` only changes the properties that are set, and the drawing API no longer throws errors | [avm1](https://github.com/afterswf/avm1) |
+| Flash Remoting | `NetConnection.connect()` and `call()` work with HTTP(S) AMF gateways such as Zend_Amf and AMFPHP. Set `self.__AWAYFL_AMF_DEBUG = true` to log the traffic | [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal) |
+| FlashVars | Available as `loaderInfo.parameters` in AS3 and as `_root` variables in AS1/2, along with any query string parameters in the SWF's URL | [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal), [avm1](https://github.com/afterswf/afterswf/tree/main/packages/avm1) |
+| `flash.utils.Proxy` | Subclasses' `flash_proxy` overrides are found, so dynamic property access works instead of throwing errors #2088–#2096 | [avm2](https://github.com/afterswf/afterswf/tree/main/packages/avm2) |
+| Lines | Miter, bevel and round joints and square and round caps render as in Flash, without notches at the corners, and `lineStyle` alpha is limited to 0–1 | [graphics](https://github.com/afterswf/afterswf/tree/main/packages/graphics), [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal) |
+| Colour transforms | Colours are clamped as in Flash, so an alpha above 1 no longer distorts them | [renderer](https://github.com/afterswf/afterswf/tree/main/packages/renderer) |
+| HTML text | Entities such as `&amp;`, `&lt;` and `&#163;` in `htmlText` display as in Flash | [scene](https://github.com/afterswf/afterswf/tree/main/packages/scene) |
+| Event targets | Events from an aggregated `EventDispatcher` report the right `currentTarget`, which GreenSock relies on | [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal) |
+| Mouse cursors | `flash.ui.MouseCursorData` is available, so `Mouse.registerCursor` works | [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal) |
+| Removing children | `removeChild` no longer throws error #2025 for children that have already been detached internally, which could stop playback | [playerglobal](https://github.com/afterswf/afterswf/tree/main/packages/playerglobal) |
+| AS1/2 | SWFs loaded with `loadMovie` use their own symbols, `setNewTextFormat` only changes the properties that are set, and the drawing API no longer throws errors | [avm1](https://github.com/afterswf/afterswf/tree/main/packages/avm1) |
 
 ### Using it as a module
 
@@ -57,24 +57,20 @@ Importing it also defines the global `swfobject`, so existing scripts on the pag
 
 ### Building
 
-The fixes live in the [afterswf](https://github.com/afterswf) forks of avm1, avm2, graphics, playerglobal,
-renderer and scene. Until they're published to npm as `@afterswf/*`, `package.json` points the original
-package names (`@awayfl/avm1`, `@awayjs/graphics` etc.) at local checkouts in sibling folders (`../avm1`
-etc.), so this repo and every package it bundles use the forks.
+AfterSWF is developed in the [afterswf/afterswf](https://github.com/afterswf/afterswf) monorepo, a pnpm workspace whose `packages/` folder
+also holds its forks of avm1, avm2, graphics, playerglobal, renderer, scene and swf-loader, where the fixes
+above live. They keep the original package names in their imports (`@awayfl/avm1`, `@awayjs/graphics` etc.),
+which every package.json points at the forks in the workspace, so embed and every package it bundles use them.
 
-Install each checkout's dependencies first; `npm install` here then builds their `dist/` folders through
-their `prepare` scripts:
+From the root of the monorepo:
 
 ```sh
-# in each of ../avm1, ../avm2, ../graphics, ../playerglobal, ../renderer and ../scene
-npx yarn@1 install --frozen-lockfile
+pnpm install          # links the packages and builds the forks' dist/ folders
+pnpm build            # builds every package, in dependency order
+pnpm build:runtime    # rebuilds the forks' dist/ and then only dist/runtime.js, for quicker iteration
 ```
 
-To build without the sibling checkouts, point the packages at the published forks instead
-(`"@awayfl/avm2": "npm:@afterswf/avm2@^0.2.241"` etc.), or at GitHub for unreleased changes
-(`"@awayfl/avm2": "github:afterswf/avm2#main"` etc.), which npm will clone, build and pack.
-
-To publish a release, follow [RELEASING.md](./RELEASING.md).
+To publish a release, follow [RELEASING.md](https://github.com/afterswf/afterswf/blob/main/RELEASING.md).
 
 The build uses the official `@rollup/plugin-typescript` instead of `rollup-plugin-typescript2`, which fails
 with current versions of Node and rollup, and pins rollup and TypeScript to versions known to work.

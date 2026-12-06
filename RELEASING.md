@@ -1,88 +1,89 @@
 Releasing AfterSWF
 ==================
 
-AfterSWF is published to npm as seven packages: six forks of AwayFL and AwayJS packages, and this repo.
+AfterSWF is published to npm as nine packages from this repo's `packages/` folder: seven forks of AwayFL
+and AwayJS packages, the embed script, and the React component.
 
-| Package | Repo | Published from |
+| Package | Folder | Depends on |
 |---|---|---|
-| `@afterswf/renderer` | [afterswf/renderer](https://github.com/afterswf/renderer) | `../renderer` |
-| `@afterswf/graphics` | [afterswf/graphics](https://github.com/afterswf/graphics) | `../graphics` |
-| `@afterswf/scene` | [afterswf/scene](https://github.com/afterswf/scene) | `../scene` |
-| `@afterswf/avm2` | [afterswf/avm2](https://github.com/afterswf/avm2) | `../avm2` |
-| `@afterswf/avm1` | [afterswf/avm1](https://github.com/afterswf/avm1) | `../avm1` |
-| `@afterswf/playerglobal` | [afterswf/playerglobal](https://github.com/afterswf/playerglobal) | `../playerglobal` |
-| `@afterswf/embed` | [afterswf/embed](https://github.com/afterswf/embed) | this repo |
-| `@afterswf/react` | [afterswf/react](https://github.com/afterswf/react) | `../react` |
+| `@afterswf/renderer` | `packages/renderer` | |
+| `@afterswf/graphics` | `packages/graphics` | renderer |
+| `@afterswf/scene` | `packages/scene` | renderer, graphics |
+| `@afterswf/swf-loader` | `packages/swf-loader` | renderer, graphics, scene |
+| `@afterswf/avm2` | `packages/avm2` | graphics, scene, swf-loader |
+| `@afterswf/avm1` | `packages/avm1` | renderer, graphics, scene, swf-loader |
+| `@afterswf/playerglobal` | `packages/playerglobal` | renderer, graphics, scene, swf-loader, avm2 |
+| `@afterswf/embed` | `packages/embed` | all of the above, bundled into its `dist/` |
+| `@afterswf/react` | `packages/react` | embed |
 
-All the repos are checked out side by side, and you need to be logged in to npm (`npm whoami`) as a member of
-the `afterswf` organisation.
+You need to be logged in to npm (`npm whoami`) as a member of the `afterswf` organisation.
 
-## 1. Merge upstream changes into the forks (if there are any)
+## 1. Merge upstream changes (if there are any)
 
-In each fork:
+See "Pulling in upstream changes" in [AGENTS.md](./AGENTS.md).
 
-```sh
-git checkout main
-git fetch upstream
-git merge upstream/dev    # resolve any conflicts, keeping our fixes
-npx yarn@1 install
-```
-
-The forks follow upstream's version numbers. If `version` conflicts in `package.json`, keep whichever is
-higher, ours or upstream's, so versions never go backwards. Publishing then bumps the patch version (see
-below). Don't add suffixes such as `-afterswf.1`: they make pre-release versions, which sort before the
-version they're based on and which version ranges such as `^0.13.325` don't match.
-
-## 2. Test them together in embed
+## 2. Test the packages together
 
 ```sh
-cd ../embed
-npm install       # links the forks and builds their dist/ folders
-npm run build
+pnpm install
+pnpm build
 ```
 
 Then test against real content, e.g. the reference app described in [AGENTS.md](./AGENTS.md).
 
-## 3. Publish the forks that changed
-
-Every repo publishes the same way, from a clean working tree:
+## 3. See what's changed
 
 ```sh
-npm publish
+pnpm release
+```
+
+lists each package's version here and on npm, and the commits in its folder since its last tag.
+
+## 4. Publish
+
+From a clean working tree on `main`:
+
+```sh
+pnpm release renderer scene avm1    # the packages to release, in any order
 git push --follow-tags
 ```
 
-If the current version is already on npm, `npm publish` first bumps the patch version with
-`npm version patch`, which commits and tags it (and in embed, rebuilds and commits `dist/`). A version
-that isn't on npm yet, such as one you've bumped by hand (`npm version minor` for a breaking change) or one
-left by a failed publish, is published as it is. `npm publish --dry-run` doesn't bump anything.
+`pnpm release` publishes the packages you name in dependency order. For each one, if its current version is
+already on npm, it first bumps the patch version with `npm version patch --no-git-tag-version`, which runs
+the package's `preversion` and `version` scripts (the forks' commit `index.ts` and build; embed's rebuilds
+and stages `dist/`), and commits it as `<name>@<version>`. It then tags the release `<name>@<version>`,
+e.g. `@afterswf/scene@0.13.333`, and runs `pnpm publish`. A version that isn't on npm yet, such as one
+you've bumped by hand (`npm version minor --no-git-tag-version` for a breaking change, then commit it) or
+one left by a failed publish, is published as it is.
 
-Publish the forks in dependency order, as each fork's `peerDependencies` point at the forks before it:
-renderer, graphics, scene, avm2, avm1, playerglobal.
+`pnpm release --dry-run <packages>` bumps, commits and tags nothing, and runs `pnpm publish --dry-run`.
+Other options, such as `--otp=123456` or `--no-git-checks`, are passed on to `pnpm publish`.
 
-If a fork now needs a newer version of another fork, raise the minimum in its `peerDependencies` and
-`devDependencies` (e.g. `"@awayjs/scene": "npm:@afterswf/scene@^0.13.326"`) before publishing it.
+Publish with pnpm 12 or later, which `packageManager` in the root `package.json` selects. Each package's
+`prepublishOnly` refuses anything else: `npm publish` would ship the `workspace:` specs in package.json
+as they are, so the package couldn't be installed, and pnpm 11 mangles the aliased ones in
+`peerDependencies`.
 
-## 4. Publish embed
+## Versions
 
-```sh
-npm publish
-git push --follow-tags
-```
+The forks follow upstream's version numbers. When merging upstream, if `version` conflicts in
+`package.json`, keep whichever is higher, ours or upstream's, so versions never go backwards. Don't add
+suffixes such as `-afterswf.1`: they make pre-release versions, which sort before the version they're
+based on and which version ranges such as `^0.13.325` don't match.
 
-## 5. Publish the React component (if it or embed's API changed)
+The forks' `peerDependencies` on each other look like
+`"@awayjs/scene": "workspace:@afterswf/scene@^0.13.332"`, which pnpm publishes as
+`"npm:@afterswf/scene@^0.13.332"`, so consumers have to satisfy that range from npm. If a package now needs
+a newer version of another, raise that minimum, and release the other package first: `pnpm release`
+refuses to publish a package whose peer ranges nothing on npm satisfies, unless it's releasing that peer
+in the same run. Their `devDependencies` (`workspace:@afterswf/scene@^`) are published with the current
+version, but don't affect anyone installing them.
 
-```sh
-cd ../react
-npm publish
-git push --follow-tags
-```
-
-## 6. Check them
+## Check them
 
 ```sh
 npm view @afterswf/embed version
 ```
 
-New packages can take a few minutes to appear. Then try the jsDelivr examples in this repo's and the React
-component's READMEs.
+New versions can take a few minutes to appear. Then try the jsDelivr examples in the READMEs of
+`packages/embed` and `packages/react`.

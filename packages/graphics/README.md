@@ -1,8 +1,8 @@
 # AwayJS Graphics
 
 This is [Mesmotronic](https://mesmotronic.com)'s fork of [awayjs/graphics](https://github.com/awayjs/graphics) for
-[AfterSWF](https://github.com/afterswf/embed), published as [`@afterswf/graphics`](https://www.npmjs.com/package/@afterswf/graphics).
-Its fixes are listed in [AfterSWF's README](https://github.com/afterswf/embed#more-advanced-as3-content).
+[AfterSWF](https://github.com/afterswf/afterswf), published as [`@afterswf/graphics`](https://www.npmjs.com/package/@afterswf/graphics).
+Its fixes are listed in [AfterSWF's README](https://github.com/afterswf/afterswf/tree/main/packages/embed#more-advanced-as3-content).
 
 It keeps the original package names in its imports, so install it, and any other afterswf packages you use, under
 their original names with npm aliases:

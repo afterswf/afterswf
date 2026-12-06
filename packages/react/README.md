@@ -1,7 +1,7 @@
 AfterSWF for React
 ==================
 
-A React component for [AfterSWF](https://github.com/afterswf/embed), [Mesmotronic](https://mesmotronic.com)'s
+A React component for [AfterSWF](https://github.com/afterswf/afterswf/tree/main/packages/embed), [Mesmotronic](https://mesmotronic.com)'s
 fork of AwayFL, which plays Flash content (AS1, AS2 and AS3) in the browser.
 
 ```sh
@@ -77,7 +77,7 @@ for both `@afterswf/embed` URLs.
 | `src` | URL of the SWF |
 | `width`, `height` | Size in pixels, or a CSS length such as `"100%"` (default 550 × 400). Changing them resizes the player without reloading it |
 | `flashvars` | FlashVars, as an object or a query string. AS3 gets them as `loaderInfo.parameters` and AS1/2 as `_root` variables |
-| `params` | Flash parameters such as `bgcolor`, `scale` and `salign`, and [AfterSWF options](https://github.com/afterswf/embed/blob/main/src/embed/AwayPlayerComponent.ts) such as `smoothBitmaps` and `backgroundColor` |
+| `params` | Flash parameters such as `bgcolor`, `scale` and `salign`, and [AfterSWF options](https://github.com/afterswf/afterswf/blob/main/packages/embed/src/embed/AwayPlayerComponent.ts) such as `smoothBitmaps` and `backgroundColor` |
 | `runtimeBaseUrl` | Where `@afterswf/embed`'s `dist/` folder is served from (see below) |
 | `onLoad` | Called when the SWF has loaded |
 | `onProgress` | Called with loading progress, from 0 to 1 |
@@ -104,9 +104,10 @@ server. The module starts with `'use client'` for the Next.js App Router.
 
 ## Developing
 
-`@afterswf/embed` is linked from a sibling checkout (`../embed`) while it's developed alongside this:
+This package is part of the [afterswf/afterswf](https://github.com/afterswf/afterswf) monorepo, where `@afterswf/embed` is linked from
+`packages/embed`. From the root of the monorepo:
 
 ```sh
-npm install
-npm run build    # or npm run watch
+pnpm install
+pnpm --filter @afterswf/react build    # or watch
 ```

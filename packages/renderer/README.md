@@ -1,8 +1,8 @@
 # AwayJS Renderer
 
 This is [Mesmotronic](https://mesmotronic.com)'s fork of [awayjs/renderer](https://github.com/awayjs/renderer) for
-[AfterSWF](https://github.com/afterswf/embed), published as [`@afterswf/renderer`](https://www.npmjs.com/package/@afterswf/renderer).
-Its fixes are listed in [AfterSWF's README](https://github.com/afterswf/embed#more-advanced-as3-content).
+[AfterSWF](https://github.com/afterswf/afterswf), published as [`@afterswf/renderer`](https://www.npmjs.com/package/@afterswf/renderer).
+Its fixes are listed in [AfterSWF's README](https://github.com/afterswf/afterswf/tree/main/packages/embed#more-advanced-as3-content).
 
 It keeps the original package names in its imports, so install it, and any other afterswf packages you use, under
 their original names with npm aliases:
