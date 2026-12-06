@@ -1,7 +1,7 @@
 import { Vector3D } from '@awayjs/core';
 import { Stage } from '@awayjs/stage';
 
-import { PickingCollision, PickGroup, RaycastPicker, INode } from '@awayjs/view';
+import { PickingCollision, PickPool, RaycastPicker, INode } from '@awayjs/view';
 import { FocusEvent } from '../events/FocusEvent';
 
 import { KeyboardEvent } from '../events/KeyboardEvent';
@@ -29,6 +29,7 @@ export class MouseManager {
 
 	private _focusNode: INode;       // entity currently in focus
 	private _rootNode: INode;        // root of the picked display list, for tabbing
+	private _rootPickPool: PickPool; // the pick pool of its view, which owns its TabPicker
 
 	public allowKeyInput: boolean=true;
 
@@ -285,8 +286,10 @@ export class MouseManager {
 	}
 
 	public fireMouseEvents(forcePicker: RaycastPicker = null): void {
-		if (forcePicker)
+		if (forcePicker) {
 			this._rootNode = forcePicker.node;
+			this._rootPickPool = forcePicker.pickPool;
+		}
 
 		//if theres nothing to update, return
 		if (!forcePicker && !this._updateDirty)
@@ -812,10 +815,10 @@ export class MouseManager {
 	 * Shift+Tab do in Flash
 	 */
 	public moveFocus(backwards: boolean = false): void {
-		if (!this._rootNode)
+		if (!this._rootNode || !this._rootPickPool)
 			return;
 
-		const tabPicker = PickGroup.getInstance().getTabPicker(this._rootNode);
+		const tabPicker = this._rootPickPool.getTabPicker(this._rootNode);
 
 		// the display list may have changed since the last tab
 		tabPicker.traverse();
