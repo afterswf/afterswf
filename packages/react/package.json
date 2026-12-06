@@ -21,7 +21,7 @@
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
     "prepare": "npm run build",
-    "prepublishOnly": "node bumpIfPublished.mjs && npm run build"
+    "prepublishOnly": "node ../../scripts/check-publish.mjs && npm run build"
   },
   "keywords": [
     "react",
@@ -33,13 +33,14 @@
   ],
   "author": "Mesmotronic",
   "license": "MIT",
-  "homepage": "https://github.com/afterswf/react#readme",
+  "homepage": "https://github.com/afterswf/afterswf/tree/main/packages/react#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/afterswf/react.git"
+    "url": "git+https://github.com/afterswf/afterswf.git",
+    "directory": "packages/react"
   },
   "bugs": {
-    "url": "https://github.com/afterswf/react/issues"
+    "url": "https://github.com/afterswf/afterswf/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -49,7 +50,7 @@
     "react": ">=17"
   },
   "devDependencies": {
-    "@afterswf/embed": "file:../embed",
+    "@afterswf/embed": "workspace:^",
     "@types/react": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

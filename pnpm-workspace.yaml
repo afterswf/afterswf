@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+
+allowBuilds:
+  # its postinstall only prints a funding message
+  core-js-pure: false

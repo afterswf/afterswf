@@ -28,7 +28,7 @@
     "prebuild": "npm run clean && npm run static",
     "build": "rollup -c --bundleConfigAsCjs --forceExit",
     "version": "npm run build && git add -A dist HISTORY.txt",
-    "prepublishOnly": "node bumpIfPublished.mjs"
+    "prepublishOnly": "node ../../scripts/check-publish.mjs"
   },
   "keywords": [
     "Flash",
@@ -39,28 +39,28 @@
   ],
   "author": "eXponenta",
   "license": "MIT",
-  "homepage": "https://github.com/afterswf/embed#readme",
+  "homepage": "https://github.com/afterswf/afterswf/tree/main/packages/embed#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/afterswf/embed.git"
+    "url": "git+https://github.com/afterswf/afterswf.git",
+    "directory": "packages/embed"
   },
   "bugs": {
-    "url": "https://github.com/afterswf/embed/issues"
+    "url": "https://github.com/afterswf/afterswf/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@awayfl/avm1": "file:../avm1",
-    "@awayfl/avm2": "file:../avm2",
-    "@awayfl/awayfl-player": "^0.2.40",
-    "@awayfl/playerglobal": "file:../playerglobal",
-    "@awayfl/swf-loader": "^0.4.121",
+    "@awayfl/avm1": "workspace:@afterswf/avm1@^",
+    "@awayfl/avm2": "workspace:@afterswf/avm2@^",
+    "@awayfl/playerglobal": "workspace:@afterswf/playerglobal@^",
+    "@awayfl/swf-loader": "workspace:@afterswf/swf-loader@^",
     "@awayjs/core": "^0.9.44",
-    "@awayjs/graphics": "file:../graphics",
+    "@awayjs/graphics": "workspace:@afterswf/graphics@^",
     "@awayjs/materials": "^0.6.16",
-    "@awayjs/renderer": "file:../renderer",
-    "@awayjs/scene": "file:../scene",
+    "@awayjs/renderer": "workspace:@afterswf/renderer@^",
+    "@awayjs/scene": "workspace:@afterswf/scene@^",
     "@awayjs/stage": "^0.11.138",
     "@awayjs/view": "^0.6.61",
     "@rollup/plugin-commonjs": "^25.0.7",
