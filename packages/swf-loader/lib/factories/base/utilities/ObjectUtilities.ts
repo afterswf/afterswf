@@ -1,0 +1,122 @@
+
+import { assert, release } from './Debug';
+import { isNullOrUndefined, isObject } from '../utilities';
+
+export function boxValue(value) {
+	if (isNullOrUndefined(value) || isObject(value)) {
+		return value;
+	}
+	return Object(value);
+}
+
+export function toKeyValueArray(object: Object) {
+	const hasOwnProperty = Object.prototype.hasOwnProperty;
+	const array = [];
+	for (const k in object) {
+		if (hasOwnProperty.call(object, k)) {
+			array.push([k, object[k]]);
+		}
+	}
+	return array;
+}
+
+export function isPrototypeWriteable(object: Object) {
+	return Object.getOwnPropertyDescriptor(object, 'prototype').writable;
+}
+
+export function hasOwnProperty(object: Object, name: string): boolean {
+	return Object.prototype.hasOwnProperty.call(object, name);
+}
+
+export function propertyIsEnumerable(object: Object, name: string): boolean {
+	return Object.prototype.propertyIsEnumerable.call(object, name);
+}
+
+/**
+ * Returns a property descriptor for the own or inherited property with the given name, or
+ * null if one doesn't exist.
+ */
+export function getPropertyDescriptor(object: Object, name: string): PropertyDescriptor {
+	do {
+		const propDesc = Object.getOwnPropertyDescriptor(object, name);
+		if (propDesc) {
+			return propDesc;
+		}
+		object = Object.getPrototypeOf(object);
+	} while (object);
+	return null;
+}
+
+export function hasOwnGetter(object: Object, name: string): boolean {
+	const d = Object.getOwnPropertyDescriptor(object, name);
+	return !!(d && d.get);
+}
+
+export function getOwnGetter(object: Object, name: string): () => any {
+	const d = Object.getOwnPropertyDescriptor(object, name);
+	return d ? d.get : null;
+}
+
+export function hasOwnSetter(object: Object, name: string): boolean {
+	const d = Object.getOwnPropertyDescriptor(object, name);
+	return !!(d && !!d.set);
+}
+
+export function defineReadOnlyProperty(object: Object, name: string, value: any) {
+	Object.defineProperty(object, name, {
+		value: value,
+		writable: false,
+		configurable: true,
+		enumerable: false
+	});
+}
+
+export function copyOwnPropertyDescriptors(object: Object,
+										   template: Object,
+										   filter: (name: string) => boolean = null,
+										   overwrite = true,
+										   makeWritable = false) {
+
+	const names = Object.getOwnPropertyNames(template);
+	for (const property of names) {
+		if (property != 'constructor' &&  hasOwnProperty(template, property) && (!filter || filter(property))) {
+			const descriptor = Object.getOwnPropertyDescriptor(template, property);
+			if (!overwrite && hasOwnProperty(object, property)) {
+				continue;
+			}
+			release || assert (descriptor);
+			try {
+				if (makeWritable && descriptor.writable === false) {
+					descriptor.writable = true;
+				}
+				Object.defineProperty(object, property, descriptor);
+			} catch (e) {
+				assert('Can\'t define: ' + property);
+			}
+		}
+	}
+}
+
+export function copyPropertiesByList(object: Object,
+									 template: Object,
+									 propertyList: string []) {
+	for (let i = 0; i < propertyList.length; i++) {
+		const property = propertyList[i];
+		object[property] = template[property];
+	}
+}
+
+export function defineNonEnumerableGetter(obj, name, getter) {
+	Object.defineProperty(obj, name, { get: getter,
+		configurable: true,
+		enumerable: false
+	});
+}
+
+export function defineNonEnumerableProperty(obj, name, value) {
+	Object.defineProperty(obj, name, { value: value,
+		writable: true,
+		configurable: true,
+		enumerable: false
+	});
+}
