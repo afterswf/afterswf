@@ -1,74 +1,33 @@
-import { execFile } from 'child_process';
+import { execFileSync } from 'child_process';
+import { realpathSync } from 'fs';
 
-function invoke(file = '', args = [], options) {
-    return new Promise((res, rej) => {
-        execFile(file, args, options, (err, out, steerr) => {
-            if (err) {
-                rej(err);
-            }
-            
-            if (steerr) {
-                rej(steerr);
-            }
-
-            res(out);
-        });
-    });
+function git (args, cwd) {
+    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim();
 }
 
-function collectPreviouTagAfterHead (repoUrls = []) {
-    const req = repoUrls.map(({url}) => {
-        return invoke(
-            'git', 
-            ['tag', '--sort=-taggerdate'],
-            { cwd: url, windowsHide: true }
-        ).then((list) => {
-            const tags = list.split('\n').filter(Boolean);
-            return tags[1] || tags[0];
-        });
-    });
-
-    return Promise.all(req);
-}
-
-function collectLastTags (repoUrls = []) {
-    const req = repoUrls.map(({url}) => {
-        return invoke(
-            'git', 
-            ['describe', '--abbrev=0', '--tags'],
-            { cwd: url, windowsHide: true }
-        ).then((e) => e.trim());
-    });
-
-    return Promise.all(req);
-}
-
-function collectCommits (repoUrls = [], endTags = []) {
-    const req = repoUrls.map(({url}, i) => {
-        return invoke(
-            'git', 
-            ['log', '--pretty=format:"%cd; %s"','--date=short', '--' ,`HEAD...${endTags[i].trim()}`],
-            { cwd: url, windowsHide: true }
-        ).then(h => h.split('\n').filter(Boolean).map((l) => l.substring(1, l.length - 1)));
-    });
-
-    return Promise.all(req);
-}
-
-
-export async function releaseLog (reposList = [], endTags = []) {
-    if (!endTags || endTags.length === 0) {
-        endTags = await collectPreviouTagAfterHead(reposList);
+// The commits in each bundled package of this monorepo since embed's previous release (its latest
+// @afterswf/embed@* tag, or embed/v* from before the monorepo), for HISTORY.txt. Packages from npm have
+// no commits here, so they're left out.
+export async function releaseLog (reposList = []) {
+    let since = '';
+    try {
+        since = git(['describe', '--tags', '--abbrev=0', '--match', '@afterswf/embed@*', '--match', 'embed/v*', 'HEAD'], '.');
+    } catch {
+        // no release yet
     }
 
-    const currentTags = await collectLastTags(reposList);
-    const history = await collectCommits(reposList, endTags);
-    
-    return reposList.map((e, i) => ({
-        currentTag: currentTags[i],
-        endTag: endTags[i].trim(), 
-        commits: history[i],
-        url: e.url,
-        name: e.name
-    }));
+    const root = git(['rev-parse', '--show-toplevel'], '.');
+    // the date too, as histories imported into the monorepo aren't reachable from older embed tags
+    const range = since ? [`--since=${git(['log', '-1', '--format=%cI', since], '.')}`, `${since}..HEAD`] : ['HEAD'];
+
+    return reposList.map(({ name, url }) => {
+        const dir = realpathSync(url);
+        const inRepo = dir.startsWith(root + '/') && !dir.includes('/node_modules/');
+        const commits = inRepo
+            ? git(['log', '--pretty=format:%cd; %s', '--date=short', ...range, '--', dir], root)
+                .split('\n').filter(Boolean)
+            : [];
+
+        return { name, url, endTag: since || '(start)', currentTag: 'HEAD', commits };
+    });
 }

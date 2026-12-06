@@ -42,11 +42,7 @@ export default async (args) => {
 		...versions
 	];
 	
-	const tags = p.lastUsedTags 
-		? depsRegister.map((e) => p.lastUsedTags[e.name]) 
-		: undefined;
-
-	const releaseLogs = await releaseLog(depsRegister, tags);
+	const releaseLogs = await releaseLog(depsRegister);
 	const releaseLogsMapped = releaseLogs
 		.filter((e) => e.commits.length > 0)
 		.map((e) => {
@@ -83,10 +79,6 @@ export default async (args) => {
 	fs.writeFileSync('./HISTORY.txt', releaseLogsMapped.join('\n') + '\n' + data);
 	fs.copyFileSync('./HISTORY.txt','./dist/HISTORY.txt');
 
-	p.lastUsedTags = releaseLogs.reduce((acc, e) => (acc[e.name] = e.currentTag, acc) , {});
-
-	fs.writeFileSync('./package.json', JSON.stringify(p, null, 2));
-	
 	//return;
 	const EMBED_CONFIG = {
 		input: './src/embed/index.ts',
