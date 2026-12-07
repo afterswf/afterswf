@@ -273,9 +273,8 @@ The player renders in a same-origin `srcdoc` iframe, so init scripts and `page.f
   differs between screenshots by timing alone.
 - **Reference app**: The Music Machine (AS3/Flex-era, Proxy-based AMF service layer → Zend_Amf on PHP 8.5)
   lives at `/Users/neil/Projects/imp1154-esp-music-machine-v2/www/4` and embeds via
-  `swfObject.embedSWF`. Its `afterswf` folder is a symlink to an embed `dist/` (tracked in that repo; it
-  pointed at the former `/Users/neil/Projects/afterswf/embed/dist` checkout, and should now point at
-  `dist/` here). Serve with `php -S 127.0.0.1:8080` from that folder (needs the local `mysql`
+  `swfObject.embedSWF`. Its `afterswf` folder is a symlink (not tracked in that repo) to `dist/` here, so
+  it plays whatever was built last. Serve with `php -S 127.0.0.1:8080` from that folder (needs the local `mysql`
   docker container running).
 
 ```js
