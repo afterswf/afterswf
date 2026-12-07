@@ -34,23 +34,28 @@ better drop-in replacement for the original SWFObject.
 
 ### Using it as a module
 
-The embed script is also an ES module, which exports `swfobject` (and `swfObject`), `SWFObject`,
-`AwayPlayerComponent`, `configure()` and `VERSION`. For example, from [jsDelivr](https://www.jsdelivr.com):
+It's published to npm as part of [`@afterswf/afterswf`](https://github.com/afterswf/afterswf#readme), as
+`dist/embed.js` (a classic script) and `dist/embed.mjs`, an ES module which exports `swfobject` (and
+`swfObject`), `SWFObject`, `AwayPlayerComponent`, `configure()` and `VERSION`, and is the package's main
+export. For example, from [jsDelivr](https://www.jsdelivr.com):
 
 ```html
 <div id="game"></div>
 
 <script type="module">
-  import { swfobject } from 'https://cdn.jsdelivr.net/npm/@afterswf/embed/dist/embed.mjs';
+  import { swfobject } from 'https://cdn.jsdelivr.net/npm/@afterswf/afterswf@1/dist/embed.mjs';
 
   swfobject.embedSWF('game.swf', 'game', 550, 400, '9.0.0', null, { level: 1 });
 </script>
 ```
 
-The player loads its runtime and assets from the same folder as the module. Pin a version in production,
-e.g. `@afterswf/embed@0.1.4`.
+The player loads its runtime and assets from the same folder as the module. Pin an exact version in
+production, e.g. `@afterswf/afterswf@1.0.0`.
 
-With a bundler, install `@afterswf/embed` and either serve its `dist/` folder or point `runtimeBaseUrl` at it.
+With a bundler, `npm install @afterswf/afterswf` and `import { swfobject } from '@afterswf/afterswf'`, then
+either serve its `dist/` folder and point `runtimeBaseUrl` at it, or point `runtimeBaseUrl` at jsDelivr's
+copy, e.g. `configure({ runtimeBaseUrl: 'https://cdn.jsdelivr.net/npm/@afterswf/afterswf@1.0.0/dist/' })`,
+as the bundled module can't find them.
 
 Importing it also defines the global `swfobject`, so existing scripts on the page keep working, and
 `configure()` takes the same options as `AWAY_EMBED_CFG`.
@@ -70,8 +75,9 @@ pnpm build            # builds every package, in dependency order, then the repo
 pnpm build:runtime    # rebuilds the forks' dist/ and then only dist/runtime.js, for quicker iteration
 ```
 
-The repo's top-level `dist/` holds the files a page needs: this package's `embed.js`, `embed.mjs`,
-`loader.js`, `runtime.js` and `assets/`, and the React component as `react.mjs`.
+The repo's top-level `dist/`, which is published as `@afterswf/afterswf`, holds the files a page needs:
+this package's `embed.js`, `embed.mjs`, `loader.js`, `runtime.js` and `assets/`, and the React component as
+`react.mjs`.
 
 To publish a release, follow [RELEASING.md](https://github.com/afterswf/afterswf/blob/main/RELEASING.md).
 

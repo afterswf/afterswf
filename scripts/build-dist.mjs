@@ -4,7 +4,10 @@
 //   embed.js     classic script, a drop-in replacement for SWFObject (globals swfobject and SWFObject)
 //   embed.mjs    the same as an ES module, exporting swfobject, SWFObject, configure() etc.
 //   react.mjs    the React component, which imports embed.mjs when it mounts; only React apps load it
-//   loader.js, runtime.js and assets/: what the player loads, from the folder embed.js or embed.mjs is in
+//   loader.js, runtime.js and assets/: what the player loads, by default from the folder embed.js or
+//                embed.mjs is in, but for react.mjs from jsDelivr (@afterswf/afterswf@<version>/dist/,
+//                the root package.json's version), as React apps are bundled (both change with
+//                runtimeBaseUrl). So rebuild dist/ after changing that version: pnpm release afterswf does
 //   embed.d.mts, react.d.mts: types for the ES modules
 //
 // Source maps and embed's HISTORY.txt and VERSIONS.txt are left out. Nothing in it depends on the date,
@@ -40,16 +43,18 @@ for (const file of scripts) {
 }
 cpSync(path.join(embed, 'assets'), path.join(dist, 'assets'), { recursive: true });
 
-// react's index.js with embed imported from next to it, and its default runtimeBaseUrl the folder it's in
-// instead of jsDelivr (packages/react/src/runtimeBaseUrl.ts); React stays an import of the app's own
+// react's index.js with embed imported from next to it, and its default runtimeBaseUrl this package on
+// jsDelivr (packages/react/src/runtimeBaseUrl.ts is the module it swaps); React stays the app's own import
 const DEFAULT_URL = '\0afterswf-runtime-base-url';
+const { name, version } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+const cdnUrl = `https://cdn.jsdelivr.net/npm/${name}@${version}/dist/`;
 const bundle = await rollup({
 	input: path.join(react, 'index.js'),
 	external: ['react', '@afterswf/embed'],
 	plugins: [{
 		name: 'afterswf-dist',
 		resolveId: (source) => (source === './runtimeBaseUrl.js' ? DEFAULT_URL : null),
-		load: (id) => (id === DEFAULT_URL ? `export const defaultRuntimeBaseUrl = new URL('./', import.meta.url).href;\n` : null),
+		load: (id) => (id === DEFAULT_URL ? `export const defaultRuntimeBaseUrl = ${JSON.stringify(cdnUrl)};\n` : null),
 	}],
 	onwarn(warning, warn) {
 		// 'use client' is put back as a banner

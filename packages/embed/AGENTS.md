@@ -77,6 +77,6 @@ Gotchas:
 ## Publishing
 
 `dist/` is self-contained, so everything embed bundles is a `devDependency` and doesn't affect people
-installing it. `prepublishOnly` builds it, so it's never stale; the `version` script, which
-`pnpm release embed` runs when it bumps the version, builds it too, for the top-level `dist/` and
-`HISTORY.txt` in the release commit. See the root [RELEASING.md](../../RELEASING.md).
+installing it. It reaches npm in the repo's top-level `dist/`, as `@afterswf/afterswf`, which
+`pnpm release afterswf` rebuilds from a fresh build of this package. `prepublishOnly` builds it too, and
+the `version` script records a release in `HISTORY.txt`. See the root [RELEASING.md](../../RELEASING.md).

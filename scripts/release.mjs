@@ -2,6 +2,7 @@
 //
 //   pnpm release                      lists each package's version, npm's latest and the commits since its last tag
 //   pnpm release scene avm1           releases those packages (folder names or package names)
+//   pnpm release afterswf             releases the root package, @afterswf/afterswf, which publishes dist/
 //   pnpm release --dry-run scene      shows what would happen, changing nothing
 //
 // Any other --options are passed on to `pnpm publish` (e.g. --otp=123456, --no-git-checks).
@@ -9,7 +10,7 @@
 // For each package: if its version is already on npm, the patch version is bumped first with
 // `npm version patch --no-git-tag-version`, which runs the package's preversion and version scripts (the
 // forks' version script commits index.ts and builds; embed's builds and stages HISTORY.txt). For embed and
-// react, the top-level dist/ is rebuilt (scripts/build-dist.mjs) and staged too. package.json and anything
+// react and the root package, the top-level dist/ is rebuilt (scripts/build-dist.mjs) and staged too. package.json and anything
 // staged are then committed as "<name>@<version>". Every release is tagged
 // "<name>@<version>" (e.g. @afterswf/scene@0.13.333); the "<folder>/v<version>" tags came from the
 // separate repos' histories. Push afterwards with `git push --follow-tags`.
@@ -27,10 +28,14 @@ const run = (cmd, cmdArgs, cwd = root, stdio = 'pipe') =>
 	execFileSync(cmd, cmdArgs, { cwd, encoding: 'utf8', stdio: stdio === 'inherit' ? 'inherit' : ['ignore', 'pipe', 'pipe'] })?.trim();
 const tryRun = (...a) => { try { return run(...a); } catch { return ''; } };
 
-const readManifest = (dir) => JSON.parse(readFileSync(path.join(root, 'packages', dir, 'package.json'), 'utf8'));
+// dir is the folder in packages/, or '.' for the root package, which publishes dist/ (its src, for
+// counting changes), so it's released after embed and react, which rebuild it
+const pkgPath = (dir) => (dir === '.' ? root : path.join(root, 'packages', dir));
+const readManifest = (dir) => JSON.parse(readFileSync(path.join(pkgPath(dir), 'package.json'), 'utf8'));
 const packages = readdirSync(path.join(root, 'packages'))
 	.filter((dir) => existsSync(path.join(root, 'packages', dir, 'package.json')))
-	.map((dir) => ({ dir, manifest: readManifest(dir) }));
+	.map((dir) => ({ dir, src: `packages/${dir}`, after: [], manifest: readManifest(dir) }));
+packages.push({ dir: '.', alias: 'afterswf', src: 'dist', after: ['@afterswf/embed', '@afterswf/react'], manifest: readManifest('.') });
 const byName = new Map(packages.map((p) => [p.manifest.name, p]));
 
 // the workspace packages a spec such as "workspace:@afterswf/scene@^0.13.332" or "workspace:^" points at
@@ -53,13 +58,17 @@ const visit = (p, seen = new Set()) => {
 	if (seen.has(p)) throw new Error(`dependency cycle at ${p.manifest.name}`);
 	seen.add(p);
 	for (const dep of workspaceDeps(p.manifest)) visit(byName.get(dep.name), seen);
+	for (const name of p.after) visit(byName.get(name), seen);
 	ordered.push(p);
 };
 packages.forEach((p) => visit(p));
 
-// the top-level dist/ is built from these packages' output, and committed with their releases
-const DIST_SOURCES = ['embed', 'react'];
-const updateDist = () => {
+// the top-level dist/ is built from these packages' output, and committed with their releases; the root
+// package's too, as react.mjs's default runtimeBaseUrl is that package's version on jsDelivr
+const DIST_SOURCES = ['embed', 'react', '.'];
+const updateDist = (dir) => {
+	// embed's version script has just built it; otherwise dist/ could get a stale build of it
+	if (dir !== 'embed') run('pnpm', ['--filter', '@afterswf/embed', 'run', 'build'], root, 'inherit');
 	run('pnpm', ['--filter', '@afterswf/react', 'run', 'build'], root, 'inherit');
 	run('node', ['scripts/build-dist.mjs'], root, 'inherit');
 	run('git', ['add', '-A', 'dist']);
@@ -76,7 +85,7 @@ if (requested.length === 0) {
 		if (isPrivate) continue;
 		const latest = tryRun('npm', ['view', name, 'version']) || '-';
 		const tag = lastTag(p);
-		const count = tag ? run('git', ['rev-list', '--count', `${tag}..HEAD`, '--', `packages/${p.dir}`]) : '?';
+		const count = tag ? run('git', ['rev-list', '--count', `${tag}..HEAD`, '--', p.src]) : '?';
 		console.log(name.padEnd(24), version.padEnd(10), latest.padEnd(10), tag ? `${count} since ${tag}` : 'no tag');
 	}
 	console.log('\nRelease with: pnpm release [--dry-run] <package> ...');
@@ -84,8 +93,8 @@ if (requested.length === 0) {
 }
 
 const selected = requested.map((r) => {
-	const p = byName.get(r) ?? packages.find((x) => x.dir === r);
-	if (!p) throw new Error(`no package called ${r}; use a folder name in packages/ or a package name`);
+	const p = byName.get(r) ?? packages.find((x) => x.dir === r || x.alias === r);
+	if (!p) throw new Error(`no package called ${r}; use a folder name in packages/, a package name or afterswf`);
 	return p;
 });
 const toRelease = ordered.filter((p) => selected.includes(p));
@@ -100,7 +109,7 @@ console.log(`${dryRun ? 'Dry run: would release' : 'Releasing'} ${toRelease.map(
 
 const released = new Set();
 for (const p of toRelease) {
-	const cwd = path.join(root, 'packages', p.dir);
+	const cwd = pkgPath(p.dir);
 	let { name, version } = readManifest(p.dir);
 
 	if (onNpm(name, version)) {
@@ -111,7 +120,7 @@ for (const p of toRelease) {
 			run('npm', ['version', 'patch', '--no-git-tag-version'], cwd, 'inherit');
 			version = readManifest(p.dir).version;
 			run('git', ['add', 'package.json'], cwd);
-			if (DIST_SOURCES.includes(p.dir)) updateDist();
+			if (DIST_SOURCES.includes(p.dir)) updateDist(p.dir);
 			run('git', ['commit', '-m', `${name}@${version}`], cwd);
 		}
 	}

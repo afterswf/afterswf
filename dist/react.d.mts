@@ -17,8 +17,8 @@ export interface AfterSWFProps extends Omit<HTMLAttributes<HTMLElement>, 'onLoad
      */
     params?: Record<string, FlashValue>;
     /**
-     * Where @afterswf/embed's dist folder (loader.js, runtime.js and assets) is
-     * served from (default DEFAULT_RUNTIME_BASE_URL)
+     * Where the player's loader.js, runtime.js and assets/ are served from, e.g. "/afterswf/"
+     * for your own copy of them. Defaults to DEFAULT_RUNTIME_BASE_URL (jsDelivr).
      */
     runtimeBaseUrl?: string;
     /** Called when the SWF has loaded */
@@ -34,8 +34,8 @@ export interface AfterSWFProps extends Omit<HTMLAttributes<HTMLElement>, 'onLoad
     externalFunctions?: Record<string, (...args: any[]) => any>;
 }
 /**
- * Where the player loads its runtime and assets from unless runtimeBaseUrl is set: jsDelivr, for
- * the installed version of @afterswf/embed, or for the AfterSWF repo's dist/react.mjs, its own folder
+ * Where the player loads its runtime and assets from unless runtimeBaseUrl is set: jsDelivr, for the
+ * version of the package it came with, as bundling separates the component from those files
  */
 export declare const DEFAULT_RUNTIME_BASE_URL: string;
 /**

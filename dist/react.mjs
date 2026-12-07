@@ -1,11 +1,11 @@
 'use client';
 import { forwardRef, useRef, useImperativeHandle, useEffect, createElement, useLayoutEffect } from 'react';
 
-const defaultRuntimeBaseUrl = new URL('./', import.meta.url).href;
+const defaultRuntimeBaseUrl = "https://cdn.jsdelivr.net/npm/@afterswf/afterswf@1.0.0/dist/";
 
 /**
- * Where the player loads its runtime and assets from unless runtimeBaseUrl is set: jsDelivr, for
- * the installed version of @afterswf/embed, or for the AfterSWF repo's dist/react.mjs, its own folder
+ * Where the player loads its runtime and assets from unless runtimeBaseUrl is set: jsDelivr, for the
+ * version of the package it came with, as bundling separates the component from those files
  */
 const DEFAULT_RUNTIME_BASE_URL = defaultRuntimeBaseUrl;
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;

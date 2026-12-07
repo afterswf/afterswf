@@ -2,23 +2,57 @@
 
 AfterSWF is [Mesmotronic](https://mesmotronic.com)'s drop-in replacement for Adobe Flash Player and SWFObject for modern browsers, that extends and enhances [AwayFL](https://github.com/awayfl) and [AwayJS](https://github.com/awayjs), adding improved interactivity, support for features like AMF Remoting and the ability to ambed SWF objects in React.
 
-To use it, see [`@afterswf/embed`](./packages/embed#readme) or, with React, [`@afterswf/react`](./packages/react#readme).
+To use it, install `@afterswf/afterswf` from npm or copy [`dist/`](./dist), as below. The [player's docs](./packages/embed#readme) cover its SWFObject compatibility, Flash parameters and options, and the [React component's docs](./packages/react#readme) its props.
 
 ## Installing
 
-Everything you need is in [`dist/`](./dist), you just need to copy or `import` it into your web app:
+```sh
+npm install @afterswf/afterswf
+```
+
+```js
+import { swfobject } from "@afterswf/afterswf"; // embed.mjs
+import { AfterSWF } from "@afterswf/afterswf/react"; // react.mjs
+```
+
+Everything you need is in [`dist/`](./dist), which is what the npm package contains, so you can also copy it into your web app or load it from [jsDelivr](https://www.jsdelivr.com) (`https://cdn.jsdelivr.net/npm/@afterswf/afterswf@<version>/dist/embed.js`):
 
 | File                                 |                                                                                                                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `embed.js`                           | A drop-in replacement for SWFObject (`swfobject` and `SWFObject`) that also replaces Flash `<object>` and `<embed>` markup with players                         |
 | `embed.mjs`                          | The same as an ES module, exporting `swfobject`, `SWFObject`, `AwayPlayerComponent`, `configure()` and `VERSION`                                                |
 | `react.mjs`                          | The [`AfterSWF` React component](./packages/react#readme), which imports `embed.mjs` when it mounts. It imports `react`, so it needs a bundler or an import map |
-| `loader.js`, `runtime.js`, `assets/` | The player, which loads them from the folder `embed.js` or `embed.mjs` is in                                                                                    |
+| `loader.js`, `runtime.js`, `assets/` | The player itself, which `embed.js`, `embed.mjs` and `react.mjs` load when needed (see below)                                                                   |
 | `embed.d.mts`, `react.d.mts`         | Types for the ES modules                                                                                                                                        |
 
-If a bundler bundles `embed.mjs` or `react.mjs`, they can't find the player's files, so serve `dist/` as-is and set `runtimeBaseUrl` to its URL (with `configure()` or the component's prop), or use the npm packages.
-
 Only `react.mjs` imports React, so pages that use `embed.js` or `embed.mjs` never load it.
+
+### Where the player's files load from
+
+The player's files (`loader.js`, `runtime.js` and `assets/`, about 2.9 MB) are loaded from `runtimeBaseUrl`, which defaults to:
+
+- for `embed.js` and `embed.mjs`: the folder they're in, so a copy of `dist/` works as it is (but if a bundler bundles `embed.mjs`, set it, e.g. to jsDelivr's URL below)
+- for `react.mjs`: [jsDelivr](https://www.jsdelivr.com)'s copy of this version of `dist/` (`https://cdn.jsdelivr.net/npm/@afterswf/afterswf@<version>/dist/`), as a bundler moves the component away from them
+
+To serve them from your own site instead, copy `dist/` (or just those files) somewhere, e.g. `/afterswf/`, and set `runtimeBaseUrl` to its URL:
+
+```jsx
+// React
+<AfterSWF src="game.swf" runtimeBaseUrl="/afterswf/" />
+```
+
+```js
+// embed.mjs, before embedding anything; also needed if a bundler has bundled it
+import { configure } from "./afterswf/embed.mjs";
+configure({ runtimeBaseUrl: "/afterswf/" });
+```
+
+```html
+<!-- embed.js, before loading it, if the files aren't next to it -->
+<script>
+  window.AWAY_EMBED_CFG = { runtimeBaseUrl: "/afterswf/" };
+</script>
+```
 
 ## Usage example
 

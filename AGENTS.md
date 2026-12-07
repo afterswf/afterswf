@@ -2,25 +2,26 @@
 
 AfterSWF is [Mesmotronic](https://mesmotronic.com)'s Flash player for modern browsers: a drop-in replacement for
 Adobe Flash Player and SWFObject, built on forks of [AwayFL](https://github.com/awayfl) and
-[AwayJS](https://github.com/awayjs). Until December 2026 each package lived in its own repo under
-[github.com/afterswf](https://github.com/afterswf); they were consolidated here with their full histories.
+[AwayJS](https://github.com/awayjs). Until December 2026 each package lived in its own repo; they were
+consolidated here with their full histories, and this repo is where all of them are developed and released.
+The player and React component are published as `@afterswf/afterswf` (the root package.json, from `dist/`).
 
 `packages/embed/AGENTS.md` has notes on the embed script itself (its source layout, build gotchas and
 publishing).
 
 ## Layout and upstreams
 
-| Folder | npm package | Imported as | Upstream (branch) | Synced to upstream commit | Former repo |
-|---|---|---|---|---|---|
-| `packages/renderer` | `@afterswf/renderer` | `@awayjs/renderer` | [awayjs/renderer](https://github.com/awayjs/renderer) (`dev`) | `f59d90108d8d3e417629d2531925f7691f993ba7` (2026-12-03) | [afterswf/renderer](https://github.com/afterswf/renderer) |
-| `packages/graphics` | `@afterswf/graphics` | `@awayjs/graphics` | [awayjs/graphics](https://github.com/awayjs/graphics) (`dev`) | `2d52fde00fddfd9595dfb88bfa189fed74b45c60` (2026-12-03) | [afterswf/graphics](https://github.com/afterswf/graphics) |
-| `packages/scene` | `@afterswf/scene` | `@awayjs/scene` | [awayjs/scene](https://github.com/awayjs/scene) (`dev`) | `91d4c69dd7e6cd9406d41fddfe2c4c16966a9374` (2026-12-03) | [afterswf/scene](https://github.com/afterswf/scene) |
-| `packages/swf-loader` | `@afterswf/swf-loader` | `@awayfl/swf-loader` | [awayfl/swf-loader](https://github.com/awayfl/swf-loader) (`dev`) | `6307095ed23ee329d9875be42435a29fb927f56c` (2026-12-03) | [afterswf/swf-loader](https://github.com/afterswf/swf-loader) |
-| `packages/avm1` | `@afterswf/avm1` | `@awayfl/avm1` | [awayfl/avm1](https://github.com/awayfl/avm1) (`dev`) | `e018bf6c8d6255a9e76ab70a698dbefb94b5b477` (2026-12-03) | [afterswf/avm1](https://github.com/afterswf/avm1) |
-| `packages/avm2` | `@afterswf/avm2` | `@awayfl/avm2` | [awayfl/avm2](https://github.com/awayfl/avm2) (`dev`) | `46273692d2cefbec29efd3f77ac3fda6f56468fb` (2026-12-03) | [afterswf/avm2](https://github.com/afterswf/avm2) |
-| `packages/playerglobal` | `@afterswf/playerglobal` | `@awayfl/playerglobal` | [awayfl/playerglobal](https://github.com/awayfl/playerglobal) (`dev`) | `e8061598776083cb64f1af655def5ddd0d270b60` (2026-12-03) | [afterswf/playerglobal](https://github.com/afterswf/playerglobal) |
-| `packages/embed` | `@afterswf/embed` | | [awayfl/awayfl-embed](https://github.com/awayfl/awayfl-embed) (`master`) | `afeb360cded781630270bc0b0ae171e5a3d715d3` (2026-10-08) | [afterswf/embed](https://github.com/afterswf/embed) |
-| `packages/react` | `@afterswf/react` | | none: written for AfterSWF | | [afterswf/react](https://github.com/afterswf/react) |
+| Folder | Package name | Imported as | Upstream (branch) | Synced to upstream commit |
+|---|---|---|---|---|
+| `packages/renderer` | `@afterswf/renderer` | `@awayjs/renderer` | [awayjs/renderer](https://github.com/awayjs/renderer) (`dev`) | `f59d90108d8d3e417629d2531925f7691f993ba7` (2026-12-03) |
+| `packages/graphics` | `@afterswf/graphics` | `@awayjs/graphics` | [awayjs/graphics](https://github.com/awayjs/graphics) (`dev`) | `2d52fde00fddfd9595dfb88bfa189fed74b45c60` (2026-12-03) |
+| `packages/scene` | `@afterswf/scene` | `@awayjs/scene` | [awayjs/scene](https://github.com/awayjs/scene) (`dev`) | `91d4c69dd7e6cd9406d41fddfe2c4c16966a9374` (2026-12-03) |
+| `packages/swf-loader` | `@afterswf/swf-loader` | `@awayfl/swf-loader` | [awayfl/swf-loader](https://github.com/awayfl/swf-loader) (`dev`) | `6307095ed23ee329d9875be42435a29fb927f56c` (2026-12-03) |
+| `packages/avm1` | `@afterswf/avm1` | `@awayfl/avm1` | [awayfl/avm1](https://github.com/awayfl/avm1) (`dev`) | `e018bf6c8d6255a9e76ab70a698dbefb94b5b477` (2026-12-03) |
+| `packages/avm2` | `@afterswf/avm2` | `@awayfl/avm2` | [awayfl/avm2](https://github.com/awayfl/avm2) (`dev`) | `46273692d2cefbec29efd3f77ac3fda6f56468fb` (2026-12-03) |
+| `packages/playerglobal` | `@afterswf/playerglobal` | `@awayfl/playerglobal` | [awayfl/playerglobal](https://github.com/awayfl/playerglobal) (`dev`) | `e8061598776083cb64f1af655def5ddd0d270b60` (2026-12-03) |
+| `packages/embed` | `@afterswf/embed` | | [awayfl/awayfl-embed](https://github.com/awayfl/awayfl-embed) (`master`) | `afeb360cded781630270bc0b0ae171e5a3d715d3` (2026-10-08) |
+| `packages/react` | `@afterswf/react` | | none: written for AfterSWF | |
 
 The forks track upstream's `dev` branch, where AwayFL and AwayJS work happens (`master` is far behind).
 awayfl-embed's own `dev` and `fancy2209-fixes` branches are from 2023 and were never merged into its
@@ -81,10 +82,13 @@ pnpm release          # what's changed since each package's last release (see RE
   it from the build. The top-level `dist/` is committed: `scripts/build-dist.mjs` assembles it from embed's
   and react's `dist/`, with just what a page needs (`embed.js`, `embed.mjs`, `react.mjs`, `loader.js`,
   `runtime.js`, `assets/` and `.d.mts` types; no source maps). `react.mjs` is react's `index.js` bundled
-  with `@afterswf/embed` imported as `./embed.mjs`, and with its default `runtimeBaseUrl` its own folder
-  instead of jsDelivr (it swaps out `packages/react/src/runtimeBaseUrl.ts`), so non-React pages never load
-  React. `pnpm release embed` (or `react`) rebuilds and commits `dist/`; between releases, a build that
-  changes it leaves it modified, so commit it with the next release or `git checkout -- dist`.
+  with `@afterswf/embed` imported as `./embed.mjs`, and it loads the player's files from jsDelivr
+  (`@afterswf/afterswf@<root package.json version>/dist/`) unless `runtimeBaseUrl` is set (the build swaps
+  out `packages/react/src/runtimeBaseUrl.ts`), so rebuild `dist/` after changing that version;
+  `embed.js`/`embed.mjs` load them from their own folder. Non-React pages never load React. The root
+  package.json publishes `dist/` to npm as `@afterswf/afterswf`: `pnpm release afterswf` rebuilds and
+  commits `dist/`. Between releases, a build that changes it leaves it modified, so commit it with the next
+  release or `git checkout -- dist`.
 - **Builds are reproducible**: rebuilding unchanged code gives byte-identical files, so a modified `dist/`
   means the code changed. Keep it that way: nothing date- or machine-dependent in the bundles (the
   runtime's console banner had a build date, now dropped), and embed's commonjs plugin uses
@@ -160,9 +164,8 @@ git diff $SYNCED upstream-scene/dev | git apply -3 --directory=packages/scene
   often need several packages synced together, and sometimes a newer unforked `@awayjs/*` package
   (`pnpm update -r @awayjs/view`).
 
-Contributing back: upstream PRs were opened from the former repos on 2026-07-10 (`awayfl/playerglobal`
-#25 from `feat/amf-remoting-and-runtime-fixes`, `awayfl/avm2` #13 from
-`fix/proxy-public-mangled-trap-overrides`, `awayjs/graphics` #12 from `fix/stroke-joints-triangle-tessellation`).
+Contributing back: upstream PRs with some of these fixes were opened on 2026-07-10 (`awayfl/playerglobal` #25,
+`awayfl/avm2` #13 and `awayjs/graphics` #12).
 To offer a fix from here, make the same change on a branch of a fork of the upstream repo, e.g. with
 `git format-patch --relative=packages/scene` and `git am` there.
 
@@ -267,7 +270,7 @@ The player renders in a same-origin `srcdoc` iframe, so init scripts and `page.f
 
 - **Comparing builds**: serve a folder with the SWFs and a page that loads `<build>/embed.js` and calls
   `swfObject.embedSWF(...)`, with the new `dist/` and a known-good one (e.g. from
-  `npm pack @afterswf/embed`, or `git show <tag>:dist/...`; at tags from before the monorepo, such as
+  `npm pack @afterswf/afterswf`, or `git show <tag>:dist/...`; at tags from before the monorepo, such as
   `embed/v0.1.5`, it's `packages/embed/dist/`) side by side, and compare
   console output and screenshots. `packages/embed/example/` has a minimal page and SWF. Animated content
   differs between screenshots by timing alone.
