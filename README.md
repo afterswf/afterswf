@@ -1,39 +1,47 @@
-AfterSWF
-========
+# AfterSWF
 
-AfterSWF is [Mesmotronic](https://mesmotronic.com)'s drop-in replacement for Adobe Flash Player and SWFObject
-for modern browsers, based on [AwayFL](https://github.com/awayfl) and [AwayJS](https://github.com/awayjs).
-To use it, see [`@afterswf/embed`](./packages/embed#readme) or, with React,
-[`@afterswf/react`](./packages/react#readme).
+AfterSWF is [Mesmotronic](https://mesmotronic.com)'s drop-in replacement for Adobe Flash Player and SWFObject for modern browsers, that extends and enhances [AwayFL](https://github.com/awayfl) and [AwayJS](https://github.com/awayjs), adding improved interactivity, support for features like AMF Remoting and the ability to ambed SWF objects in React.
 
-This repo holds all of its packages:
+To use it, see [`@afterswf/embed`](./packages/embed#readme) or, with React, [`@afterswf/react`](./packages/react#readme).
 
-| Package | | Fork of |
-|---|---|---|
-| [`@afterswf/embed`](./packages/embed) | The player, as a drop-in replacement for SWFObject and Flash `<object>`/`<embed>` markup | [awayfl/awayfl-embed](https://github.com/awayfl/awayfl-embed) |
-| [`@afterswf/react`](./packages/react) | A React component for the player | |
-| [`@afterswf/avm1`](./packages/avm1) | ActionScript 1 & 2 virtual machine | [awayfl/avm1](https://github.com/awayfl/avm1) |
-| [`@afterswf/avm2`](./packages/avm2) | ActionScript 3 virtual machine | [awayfl/avm2](https://github.com/awayfl/avm2) |
-| [`@afterswf/playerglobal`](./packages/playerglobal) | Flash Player's AS3 classes | [awayfl/playerglobal](https://github.com/awayfl/playerglobal) |
-| [`@afterswf/swf-loader`](./packages/swf-loader) | SWF parser and stage | [awayfl/swf-loader](https://github.com/awayfl/swf-loader) |
-| [`@afterswf/scene`](./packages/scene) | Display list | [awayjs/scene](https://github.com/awayjs/scene) |
-| [`@afterswf/graphics`](./packages/graphics) | Vector graphics | [awayjs/graphics](https://github.com/awayjs/graphics) |
-| [`@afterswf/renderer`](./packages/renderer) | WebGL renderer | [awayjs/renderer](https://github.com/awayjs/renderer) |
+## Installing
+
+Everything you need is in [`dist/`](./dist), you just need to copy or `import` it into your web app:
+
+| File                                 |                                                                                                                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `embed.js`                           | A drop-in replacement for SWFObject (`swfobject` and `SWFObject`) that also replaces Flash `<object>` and `<embed>` markup with players                         |
+| `embed.mjs`                          | The same as an ES module, exporting `swfobject`, `SWFObject`, `AwayPlayerComponent`, `configure()` and `VERSION`                                                |
+| `react.mjs`                          | The [`AfterSWF` React component](./packages/react#readme), which imports `embed.mjs` when it mounts. It imports `react`, so it needs a bundler or an import map |
+| `loader.js`, `runtime.js`, `assets/` | The player, which loads them from the folder `embed.js` or `embed.mjs` is in                                                                                    |
+| `embed.d.mts`, `react.d.mts`         | Types for the ES modules                                                                                                                                        |
+
+If a bundler bundles `embed.mjs` or `react.mjs`, they can't find the player's files, so serve `dist/` as-is and set `runtimeBaseUrl` to its URL (with `configure()` or the component's prop), or use the npm packages.
+
+Only `react.mjs` imports React, so pages that use `embed.js` or `embed.mjs` never load it.
+
+## Usage example
+
+```html
+<div id="game"></div>
+<script src="afterswf/embed.js"></script>
+<script>
+  swfobject.embedSWF("game.swf", "game", 550, 400, "9.0.0");
+</script>
+```
 
 ## Developing
 
-It's a [pnpm](https://pnpm.io) workspace (pnpm 12, which `packageManager` selects):
+This project uses a [pnpm](https://pnpm.io) workspace:
 
 ```sh
 pnpm install      # links the packages and builds the forks
-pnpm build        # builds every package, in dependency order
+pnpm build        # builds every package, in dependency order, then dist/
 pnpm typecheck    # after a build
 ```
 
-[AGENTS.md](./AGENTS.md) explains how the packages fit together, where they came from and how to pull in
-upstream changes, and [RELEASING.md](./RELEASING.md) how to publish them.
+[AGENTS.md](./AGENTS.md) explains how the packages fit together, where they came from and how to pull in upstream changes, and [RELEASING.md](./RELEASING.md) has additional information about how to publish them.
 
 ## Licence
 
-Each package keeps its original licence: Apache 2.0 for the AwayFL and AwayJS forks, and MIT for embed and
-react. See the `LICENSE` file in each package's folder.
+Each package keeps its original licence: Apache 2.0 for the [AwayFL and AwayJS forks](./docs/packages.md), and MIT for embed and react. See the `LICENSE` file in each package's folder.
