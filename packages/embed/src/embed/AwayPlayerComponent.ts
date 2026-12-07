@@ -266,8 +266,9 @@ export class AwayPlayerComponent extends HTMLElement {
         }
 
         this.dispatchEvent(new ErrorEvent('error', {
-            error: new Error('Awayfl runtime error'),
-            message: _arg?.message || _arg,
+            // from the player's iframe, so not instanceof this window's Error
+            error: typeof _arg?.message === 'string' ? _arg : new Error('Awayfl runtime error'),
+            message: _arg?.message || String(_arg ?? 'Awayfl runtime error'),
         }));
     }
 

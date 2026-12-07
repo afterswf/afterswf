@@ -118,7 +118,8 @@ export function loadBinary(file: IFile, progressEvent: tProgress = f => f): Prom
 	req.responseType = isScript ? "text" : "arraybuffer";
 
 	return new Promise((res, rej) => {
-		req.addEventListener("error", rej);
+		// network errors (including CORS) only give an event
+		req.addEventListener("error", () => rej(new Error(`Failed to load ${file.path}`)));
 		req.addEventListener("load", () => {
 			if (req.status >= 400) {
 				rej(new Error(`Failed to load ${file.path}: ${req.status} ${req.statusText}`));
@@ -132,7 +133,7 @@ export function loadBinary(file: IFile, progressEvent: tProgress = f => f): Prom
 
 				const b = new Blob([req.response], { type: "text/javascript" });
 				// use blob
-				loadScript(URL.createObjectURL(b)).then(() => res(undefined));
+				loadScript(URL.createObjectURL(b)).then(() => res(undefined), rej);
 
 				return;
 			}
@@ -163,7 +164,7 @@ export function loadScript(file: string | IFile, progress?: tProgress) {
 				progress && progress(1);
 				res(script);
 			},
-			onerror: rej,
+			onerror: () => rej(new Error(`Failed to load ${script.src}`)),
 		});
 
 		head.appendChild(script);

@@ -43,7 +43,7 @@
 			transition: all 0.5s;
 		}
 	</style>
-	<script src="__LOADER_URL__"></script>
+	<script id="awayfl-loader" src="__LOADER_URL__"></script>
 </head>
 
 <body>
@@ -56,10 +56,18 @@
 		window.addEventListener("load", () => {
 
 			const config = JSON.parse(__GAME_CONFIG__);
+			// a task later, as the element listens from the iframe's load event, which follows this one
 			const fail = (error) => {
 				console.error('[AwayFL]', error);
-				window.dispatchEvent(new CustomEvent('awayfl-player-error', {detail: error}));
+				setTimeout(() => window.dispatchEvent(new CustomEvent('awayfl-player-error', {detail: error})));
 			};
+
+			// e.g. a runtimeBaseUrl where the player's files aren't
+			if (typeof AWAYFL === 'undefined') {
+				const src = document.getElementById('awayfl-loader').src;
+				fail(new Error(`Couldn't load ${src}: check runtimeBaseUrl`));
+				return;
+			}
 
 			AWAYFL.LegacyLoader.init(config);
 			AWAYFL.LegacyLoader.runGame((fill) => {
