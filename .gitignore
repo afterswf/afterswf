@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 *.tgz
+
+# each package's own build output; dist/ at the root is what's committed
+packages/*/dist/
+packages/*/bundle/

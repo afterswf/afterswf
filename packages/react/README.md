@@ -111,3 +111,7 @@ This package is part of the [afterswf/afterswf](https://github.com/afterswf/afte
 pnpm install
 pnpm --filter @afterswf/react build    # or watch
 ```
+
+`pnpm build` also puts this component in the monorepo's top-level `dist/` as `react.mjs`, next to
+`@afterswf/embed`'s files. It imports `./embed.mjs` instead of `@afterswf/embed`, and its default
+`runtimeBaseUrl` is its own folder instead of jsDelivr.

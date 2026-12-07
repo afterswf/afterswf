@@ -8,7 +8,8 @@ const s = [
     "font-weigth: bold"
 ].join(";");
 
-console.log("%cAWAYFL: __VERSION__\nBUILD: __DATE__", s);
+// no build date, so rebuilding unchanged code gives the same runtime.js
+console.log("%cAWAYFL: __VERSION__", s);
 
 import { AVM1Handler } from "@awayfl/avm1";
 import { AVM2Handler } from "@awayfl/avm2";

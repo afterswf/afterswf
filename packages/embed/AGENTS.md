@@ -62,9 +62,13 @@ Gotchas:
 - **The toolchain is pinned exactly** (`rollup@4.6.1`, `typescript@5.3.3`, the official
   `@rollup/plugin-typescript`). The original `rollup-plugin-typescript2` is unmaintained and fails under
   current Node/rollup, and caret drift to rollup 4.6x broke the build entirely. Don't "upgrade" casually.
-- Every build rewrites the committed `dist/`, and `releaseLog.js` prepends to `HISTORY.txt` the commits in
-  each bundled workspace package since embed's last release tag (`@afterswf/embed@*`, or `embed/v*` from
-  before the monorepo). Only commit them in a release.
+- `dist/` is ignored: the repo's top-level `dist/` is assembled from it (see the root AGENTS.md).
+  `releaseLog.js` lists the commits in each bundled workspace package since embed's last release tag
+  (`@afterswf/embed@*`, or `embed/v*` from before the monorepo), which go at the top of `dist/HISTORY.txt`,
+  and of `HISTORY.txt` itself only in a release build (`npm run build -- --release`, the `version` script).
+- Builds are reproducible, so keep the date out of the bundles, and keep `strictRequires: true` for the
+  commonjs plugin: with its default (`'auto'`), which of core-js-pure's modules got wrapped varied from one
+  build to the next.
 - The player finds `loader.js`, `runtime.js` and `assets/` from its own URL (`import.meta.url`, which rollup
   compiles to `document.currentScript` for `embed.js`), or `runtimeBaseUrl`. Loaded from esm.sh, the module
   isn't next to them, so `runtimeBaseUrl` must point at a CDN serving the package's files as they are
@@ -73,6 +77,6 @@ Gotchas:
 ## Publishing
 
 `dist/` is self-contained, so everything embed bundles is a `devDependency` and doesn't affect people
-installing it. `dist/` is committed and rebuilt by the `version` script, which `pnpm release embed` runs
-when it bumps the version; when it doesn't (a version that isn't on npm yet), rebuild and commit `dist/`
-first. See the root [RELEASING.md](../../RELEASING.md).
+installing it. `prepublishOnly` builds it, so it's never stale; the `version` script, which
+`pnpm release embed` runs when it bumps the version, builds it too, for the top-level `dist/` and
+`HISTORY.txt` in the release commit. See the root [RELEASING.md](../../RELEASING.md).

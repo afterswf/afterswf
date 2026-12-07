@@ -13,8 +13,15 @@ const p = require('./package.json');
 // packages must always resolve from here or the bundle gets duplicate copies
 const dedupe = (importee) => /^(@(awayfl|awayjs)\/|tslib(\/|$))/.test(importee);
 
+// strictRequires 'auto' (the default) decides which CommonJS modules to wrap in a race, so builds of the
+// same code differed (in core-js-pure); true wraps them all, so the bundles are reproducible
+const cjs = () => commonjs({ include: /node_modules/, strictRequires: true });
+
 export default async (args) => {
 	const VERSION = p.version;
+	// `npm run build -- --release` (the version script) adds this build's entry to HISTORY.txt
+	const release = !!args.release;
+	delete args.release;
 	// bundled into dist, so devDependencies as far as npm is concerned
 	const DEPS = Object.assign({}, p.dependencies, p.devDependencies);
 	const REAL_VERS = {};
@@ -62,6 +69,9 @@ export default async (args) => {
 			return `${e.name} (${e.endTag}-${e.currentTag}):\n\t${commits.join('\n\t')}`;
 		});
 
+	// nothing since the last release, e.g. when publishing runs the build again after it's been tagged
+	const changed = releaseLogsMapped.length > 0;
+
 	releaseLogsMapped.unshift(
 		`Bundle version: ${VERSION}`,
 		`Build at: ${new Date()}`,
@@ -74,10 +84,12 @@ export default async (args) => {
 	// @afterswf/embed/version, without the main module's side effects (e.g. for server rendering)
 	fs.writeFileSync('./dist/version.mjs', `export const VERSION = '${VERSION}';\n`);
 
-	const data = fs.readFileSync('./HISTORY.txt', 'utf8');
+	const history = (changed ? releaseLogsMapped.join('\n') + '\n' : '') + fs.readFileSync('./HISTORY.txt', 'utf8');
 
-	fs.writeFileSync('./HISTORY.txt', releaseLogsMapped.join('\n') + '\n' + data);
-	fs.copyFileSync('./HISTORY.txt','./dist/HISTORY.txt');
+	if (release && changed) {
+		fs.writeFileSync('./HISTORY.txt', history);
+	}
+	fs.writeFileSync('./dist/HISTORY.txt', history);
 
 	//return;
 	const EMBED_CONFIG = {
@@ -98,7 +110,6 @@ export default async (args) => {
 			}),
 			replace({
 				__VERSION__: VERSION,
-				__DATE__: new Date().toDateString(),
 				preventAssignment: true
 			}), 
 			typescript({
@@ -110,9 +121,7 @@ export default async (args) => {
 				mainFields: ['jsnext', 'module'],
 				dedupe
 			}),
-			commonjs({
-				include: /node_modules/,
-			}),
+			cjs(),
 			terser({})
 		]
 	};
@@ -128,7 +137,6 @@ export default async (args) => {
 		plugins: [
 			replace({
 				__VERSION__: VERSION,
-				__DATE__: new Date().toDateString(),
 				preventAssignment: true
 			}), 
 			typescript({
@@ -140,9 +148,7 @@ export default async (args) => {
 				mainFields: ['jsnext', 'module'],
 				dedupe
 			}),
-			commonjs({
-				include: /node_modules/,
-			}),
+			cjs(),
 			terser({})
 		]
 	};
@@ -160,7 +166,6 @@ export default async (args) => {
 			replace({
 				__VERSION__: VERSION,
 				__LIBS__: JSON.stringify(JSON.stringify(REAL_VERS)),
-				__DATE__: new Date().toDateString(),
 				preventAssignment: true
 			}),
 			typescript({
@@ -169,9 +174,7 @@ export default async (args) => {
 				mainFields: ['jsnext', 'module'],
 				dedupe
 			}),
-			commonjs({
-				include: /node_modules/
-			}),
+			cjs(),
 			terser({})
 		]
 	};

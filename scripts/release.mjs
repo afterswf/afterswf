@@ -8,8 +8,9 @@
 //
 // For each package: if its version is already on npm, the patch version is bumped first with
 // `npm version patch --no-git-tag-version`, which runs the package's preversion and version scripts (the
-// forks' version script commits index.ts and builds; embed's builds and stages dist/). package.json and
-// anything those scripts staged are then committed as "<name>@<version>". Every release is tagged
+// forks' version script commits index.ts and builds; embed's builds and stages HISTORY.txt). For embed and
+// react, the top-level dist/ is rebuilt (scripts/build-dist.mjs) and staged too. package.json and anything
+// staged are then committed as "<name>@<version>". Every release is tagged
 // "<name>@<version>" (e.g. @afterswf/scene@0.13.333); the "<folder>/v<version>" tags came from the
 // separate repos' histories. Push afterwards with `git push --follow-tags`.
 import { execFileSync } from 'node:child_process';
@@ -56,6 +57,14 @@ const visit = (p, seen = new Set()) => {
 };
 packages.forEach((p) => visit(p));
 
+// the top-level dist/ is built from these packages' output, and committed with their releases
+const DIST_SOURCES = ['embed', 'react'];
+const updateDist = () => {
+	run('pnpm', ['--filter', '@afterswf/react', 'run', 'build'], root, 'inherit');
+	run('node', ['scripts/build-dist.mjs'], root, 'inherit');
+	run('git', ['add', '-A', 'dist']);
+};
+
 const onNpm = (name, range) => tryRun('npm', ['view', `${name}@${range}`, 'version', '--json']) !== '';
 const lastTag = ({ dir, manifest }) =>
 	tryRun('git', ['describe', '--tags', '--abbrev=0', '--match', `${manifest.name}@*`, '--match', `${dir}/v*`, 'HEAD']);
@@ -96,12 +105,13 @@ for (const p of toRelease) {
 
 	if (onNpm(name, version)) {
 		if (dryRun) {
-			console.log(`${name}@${version} is on npm, so its patch version would be bumped`);
+			console.log(`${name}@${version} is on npm, so its patch version would be bumped${DIST_SOURCES.includes(p.dir) ? ' and dist/ rebuilt' : ''}`);
 		} else {
 			console.log(`${name}@${version} is on npm, so bumping its patch version`);
 			run('npm', ['version', 'patch', '--no-git-tag-version'], cwd, 'inherit');
 			version = readManifest(p.dir).version;
 			run('git', ['add', 'package.json'], cwd);
+			if (DIST_SOURCES.includes(p.dir)) updateDist();
 			run('git', ['commit', '-m', `${name}@${version}`], cwd);
 		}
 	}

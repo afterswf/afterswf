@@ -66,9 +66,12 @@ From the root of the monorepo:
 
 ```sh
 pnpm install          # links the packages and builds the forks' dist/ folders
-pnpm build            # builds every package, in dependency order
+pnpm build            # builds every package, in dependency order, then the repo's dist/ folder
 pnpm build:runtime    # rebuilds the forks' dist/ and then only dist/runtime.js, for quicker iteration
 ```
+
+The repo's top-level `dist/` holds the files a page needs: this package's `embed.js`, `embed.mjs`,
+`loader.js`, `runtime.js` and `assets/`, and the React component as `react.mjs`.
 
 To publish a release, follow [RELEASING.md](https://github.com/afterswf/afterswf/blob/main/RELEASING.md).
 

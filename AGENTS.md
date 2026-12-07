@@ -64,9 +64,10 @@ Rules:
 
 ```sh
 pnpm install          # links everything; each fork's prepare script runs tsc:build, in dependency order
-pnpm build            # every package: the forks' dist/ and UMD bundle/, embed's dist/, react's dist/
+pnpm build            # every package's own dist/ (and the forks' UMD bundle/), then the top-level dist/
 pnpm build:libs       # only the forks' dist/ (tsc)
-pnpm build:runtime    # the forks' dist/, then only embed's dist/runtime.js (quicker for iterating)
+pnpm build:runtime    # the forks' dist/, then only embed's dist/runtime.js and the top-level dist/ (quicker)
+pnpm dist             # only the top-level dist/, from embed's and react's dist/
 pnpm typecheck        # tsc --noEmit in every package; run after a build, as it reads the dist/*.d.ts
 pnpm release          # what's changed since each package's last release (see RELEASING.md)
 ```
@@ -76,8 +77,21 @@ pnpm release          # what's changed since each package's last release (see RE
 - embed's rollup bundles each fork's `dist/` (its `package.json#module`), not `lib/`. After editing a
   fork's `lib/**/*.ts`, rebuild its `dist/` (`pnpm build:libs`, or `pnpm --filter @afterswf/scene watch`)
   before rebuilding embed.
-- Building embed rewrites its committed `dist/` and prepends an entry to `HISTORY.txt`. Don't commit those
-  outside a release (`git checkout -- packages/embed/dist packages/embed/HISTORY.txt`).
+- **Build output**: each package's own (`packages/*/dist/`, the forks' `bundle/`) is ignored, and npm packs
+  it from the build. The top-level `dist/` is committed: `scripts/build-dist.mjs` assembles it from embed's
+  and react's `dist/`, with just what a page needs (`embed.js`, `embed.mjs`, `react.mjs`, `loader.js`,
+  `runtime.js`, `assets/` and `.d.mts` types; no source maps). `react.mjs` is react's `index.js` bundled
+  with `@afterswf/embed` imported as `./embed.mjs`, and with its default `runtimeBaseUrl` its own folder
+  instead of jsDelivr (it swaps out `packages/react/src/runtimeBaseUrl.ts`), so non-React pages never load
+  React. `pnpm release embed` (or `react`) rebuilds and commits `dist/`; between releases, a build that
+  changes it leaves it modified, so commit it with the next release or `git checkout -- dist`.
+- **Builds are reproducible**: rebuilding unchanged code gives byte-identical files, so a modified `dist/`
+  means the code changed. Keep it that way: nothing date- or machine-dependent in the bundles (the
+  runtime's console banner had a build date, now dropped), and embed's commonjs plugin uses
+  `strictRequires: true`, as the default `'auto'` races, wrapping core-js-pure's modules differently from
+  one build to the next. Embed's `HISTORY.txt` only gets an entry from a release build (its `version`
+  script runs `npm run build -- --release`); `dist/HISTORY.txt` and `VERSIONS.txt` (which has a build
+  date) are only in the npm package.
 - The packages' scripts still say `npm run ...`, as upstream's do (to keep upstream merges simple). They work
   under pnpm; npm warns about the unknown `manage-package-manager-versions` config, which is harmless.
 - No CI is set up.
@@ -241,9 +255,9 @@ Known gaps:
   unclamped, colours come out wrong (see the renderer fix).
 - Runtime-drawn strokes only get joint/cap styles via the triangle tessellation route (see the graphics
   fix); GPU LineElements are per-segment quads and can't form joints.
-- Quick instrumentation: patch the built `packages/embed/dist/runtime.js` text directly (a Python string
-  replace) to add `console.warn`s; the next build overwrites it. Patching a copy of `dist/` served
-  elsewhere avoids touching the repo at all.
+- Quick instrumentation: patch the built `dist/runtime.js` text directly (a Python string replace) to add
+  `console.warn`s; the next build overwrites it, or `git checkout -- dist`. Patching a copy of `dist/`
+  served elsewhere avoids touching the repo at all.
 
 ## Testing
 
@@ -252,15 +266,16 @@ There are no automated tests. Test in a browser, headless with Playwright
 The player renders in a same-origin `srcdoc` iframe, so init scripts and `page.frames()` reach it.
 
 - **Comparing builds**: serve a folder with the SWFs and a page that loads `<build>/embed.js` and calls
-  `swfObject.embedSWF(...)`, with the new `packages/embed/dist` and a known-good `dist/` (e.g. from
-  `npm pack @afterswf/embed`, or `git show <tag>:packages/embed/dist/...`) side by side, and compare
+  `swfObject.embedSWF(...)`, with the new `dist/` and a known-good one (e.g. from
+  `npm pack @afterswf/embed`, or `git show <tag>:dist/...`; at tags from before the monorepo, such as
+  `embed/v0.1.5`, it's `packages/embed/dist/`) side by side, and compare
   console output and screenshots. `packages/embed/example/` has a minimal page and SWF. Animated content
   differs between screenshots by timing alone.
 - **Reference app**: The Music Machine (AS3/Flex-era, Proxy-based AMF service layer → Zend_Amf on PHP 8.5)
   lives at `/Users/neil/Projects/imp1154-esp-music-machine-v2/www/4` and embeds via
   `swfObject.embedSWF`. Its `afterswf` folder is a symlink to an embed `dist/` (tracked in that repo; it
   pointed at the former `/Users/neil/Projects/afterswf/embed/dist` checkout, and should now point at
-  `packages/embed/dist` here). Serve with `php -S 127.0.0.1:8080` from that folder (needs the local `mysql`
+  `dist/` here). Serve with `php -S 127.0.0.1:8080` from that folder (needs the local `mysql`
   docker container running).
 
 ```js

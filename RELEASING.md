@@ -44,17 +44,21 @@ lists each package's version here and on npm, and the commits in its folder sinc
 From a clean working tree on `main`:
 
 ```sh
+git checkout -- dist                # if a build has changed it: releasing embed or react rebuilds it
 pnpm release renderer scene avm1    # the packages to release, in any order
 git push --follow-tags
 ```
 
 `pnpm release` publishes the packages you name in dependency order. For each one, if its current version is
 already on npm, it first bumps the patch version with `npm version patch --no-git-tag-version`, which runs
-the package's `preversion` and `version` scripts (the forks' commit `index.ts` and build; embed's rebuilds
-and stages `dist/`), and commits it as `<name>@<version>`. It then tags the release `<name>@<version>`,
-e.g. `@afterswf/scene@0.13.333`, and runs `pnpm publish`. A version that isn't on npm yet, such as one
-you've bumped by hand (`npm version minor --no-git-tag-version` for a breaking change, then commit it) or
-one left by a failed publish, is published as it is.
+the package's `preversion` and `version` scripts (the forks' commit `index.ts` and build; embed's builds
+and adds the commits since its last release to `HISTORY.txt`). For embed and react, it then rebuilds the
+top-level `dist/`. It commits all that as `<name>@<version>`, tags the release `<name>@<version>`, e.g.
+`@afterswf/scene@0.13.333`, and runs `pnpm publish`, whose `prepublishOnly` builds the package again
+(builds are reproducible, so npm gets the same files as `dist/`). A version that isn't on npm yet, such as
+one you've bumped by hand (`npm version minor --no-git-tag-version` for a breaking change, then commit it)
+or one left by a failed publish, is published as it is; for embed or react, run `pnpm build` and commit
+`dist/` with it.
 
 `pnpm release --dry-run <packages>` bumps, commits and tags nothing, and runs `pnpm publish --dry-run`.
 Other options, such as `--otp=123456` or `--no-git-checks`, are passed on to `pnpm publish`.

@@ -3,7 +3,7 @@
 import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ForwardedRef, HTMLAttributes, ReactElement } from 'react';
 import type { AwayPlayerComponent } from '@afterswf/embed';
-import { VERSION } from '@afterswf/embed/version';
+import { defaultRuntimeBaseUrl } from './runtimeBaseUrl.js';
 
 export type { AwayPlayerComponent } from '@afterswf/embed';
 
@@ -25,7 +25,7 @@ export interface AfterSWFProps extends Omit<HTMLAttributes<HTMLElement>, 'onLoad
 	params?: Record<string, FlashValue>;
 	/**
 	 * Where @afterswf/embed's dist folder (loader.js, runtime.js and assets) is
-	 * served from. Defaults to jsDelivr, for the installed version of @afterswf/embed.
+	 * served from (default DEFAULT_RUNTIME_BASE_URL)
 	 */
 	runtimeBaseUrl?: string;
 	/** Called when the SWF has loaded */
@@ -41,7 +41,11 @@ export interface AfterSWFProps extends Omit<HTMLAttributes<HTMLElement>, 'onLoad
 	externalFunctions?: Record<string, (...args: any[]) => any>;
 }
 
-export const DEFAULT_RUNTIME_BASE_URL = `https://cdn.jsdelivr.net/npm/@afterswf/embed@${VERSION}/dist/`;
+/**
+ * Where the player loads its runtime and assets from unless runtimeBaseUrl is set: jsDelivr, for
+ * the installed version of @afterswf/embed, or for the AfterSWF repo's dist/react.mjs, its own folder
+ */
+export const DEFAULT_RUNTIME_BASE_URL: string = defaultRuntimeBaseUrl;
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
