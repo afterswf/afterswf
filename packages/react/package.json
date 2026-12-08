@@ -1,6 +1,7 @@
 {
   "name": "@afterswf/react",
   "version": "0.1.0",
+  "private": true,
   "description": "React component for AfterSWF, which plays Flash content in the browser",
   "type": "module",
   "main": "dist/index.js",

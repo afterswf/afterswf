@@ -1,6 +1,7 @@
 {
   "name": "@afterswf/avm2",
   "version": "0.2.242",
+  "private": true,
   "description": "Virtual machine for executing AS3 code",
   "main": "bundle/awayfl-avm2.umd.js",
   "module": "dist/index.js",

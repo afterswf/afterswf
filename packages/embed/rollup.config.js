@@ -18,7 +18,8 @@ const dedupe = (importee) => /^(@(awayfl|awayjs)\/|tslib(\/|$))/.test(importee);
 const cjs = () => commonjs({ include: /node_modules/, strictRequires: true });
 
 export default async (args) => {
-	const VERSION = p.version;
+	// the version of @afterswf/afterswf, the root package, which publishes this bundle (this package is private)
+	const VERSION = require('../../package.json').version;
 	// `npm run build -- --release` (the version script) adds this build's entry to HISTORY.txt
 	const release = !!args.release;
 	delete args.release;

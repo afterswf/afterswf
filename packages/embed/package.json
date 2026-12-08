@@ -1,6 +1,7 @@
 {
   "name": "@afterswf/embed",
   "version": "0.1.5",
+  "private": true,
   "description": "AfterSWF: plays Flash content in the browser as a drop-in replacement for SWFObject, based on AwayFL",
   "main": "dist/embed.js",
   "module": "dist/embed.mjs",

@@ -63,9 +63,12 @@ Gotchas:
   `@rollup/plugin-typescript`). The original `rollup-plugin-typescript2` is unmaintained and fails under
   current Node/rollup, and caret drift to rollup 4.6x broke the build entirely. Don't "upgrade" casually.
 - `dist/` is ignored: the repo's top-level `dist/` is assembled from it (see the root AGENTS.md).
-  `releaseLog.js` lists the commits in each bundled workspace package since embed's last release tag
-  (`@afterswf/embed@*`, or `embed/v*` from before the monorepo), which go at the top of `dist/HISTORY.txt`,
-  and of `HISTORY.txt` itself only in a release build (`npm run build -- --release`, the `version` script).
+  `releaseLog.js` lists the commits in each bundled workspace package since the last release's tag
+  (`@afterswf/afterswf@*`, or `@afterswf/embed@*`/`embed/v*` from when embed was released on its own), which
+  go at the top of `dist/HISTORY.txt`, and of `HISTORY.txt` itself only in a release build
+  (`npm run build -- --release`, which `pnpm release afterswf` runs).
+- The version built in (`VERSION`, `dist/version.mjs`, the console banner) is the root package.json's,
+  `@afterswf/afterswf`'s, not this package's own, which is no longer released.
 - Builds are reproducible, so keep the date out of the bundles, and keep `strictRequires: true` for the
   commonjs plugin: with its default (`'auto'`), which of core-js-pure's modules got wrapped varied from one
   build to the next.
@@ -76,7 +79,7 @@ Gotchas:
 
 ## Publishing
 
-`dist/` is self-contained, so everything embed bundles is a `devDependency` and doesn't affect people
-installing it. It reaches npm in the repo's top-level `dist/`, as `@afterswf/afterswf`, which
-`pnpm release afterswf` rebuilds from a fresh build of this package. `prepublishOnly` builds it too, and
-the `version` script records a release in `HISTORY.txt`. See the root [RELEASING.md](../../RELEASING.md).
+This package is private, so it's never published on its own (`prepublishOnly` refuses it). It reaches npm
+in the repo's top-level `dist/`, as `@afterswf/afterswf`, which `pnpm release afterswf` rebuilds from a
+fresh release build of this package, recording the release in `HISTORY.txt`. See the root
+[RELEASING.md](../../RELEASING.md).

@@ -2,26 +2,14 @@ Releasing AfterSWF
 ==================
 
 AfterSWF is published to npm as `@afterswf/afterswf`, the repo's root package, which publishes the committed
-`dist/`: the player (`packages/embed`) and the React component (`packages/react`), built with the seven
-forks of AwayFL and AwayJS packages in `packages/`, which are published as packages of their own. Release
-the forks that have changed, then `pnpm release afterswf`, which rebuilds `dist/` from all of them.
+`dist/`: the player (`packages/embed`) and the React component (`packages/react`), with the seven forks of
+AwayFL and AwayJS packages in `packages/` bundled into the player. It's the only package published: every
+package in `packages/` is `"private": true`, and `pnpm release` and their `prepublishOnly` refuse them.
 
-| Package | Folder | Depends on |
-|---|---|---|
-| `@afterswf/renderer` | `packages/renderer` | |
-| `@afterswf/graphics` | `packages/graphics` | renderer |
-| `@afterswf/scene` | `packages/scene` | renderer, graphics |
-| `@afterswf/swf-loader` | `packages/swf-loader` | renderer, graphics, scene |
-| `@afterswf/avm2` | `packages/avm2` | graphics, scene, swf-loader |
-| `@afterswf/avm1` | `packages/avm1` | renderer, graphics, scene, swf-loader |
-| `@afterswf/playerglobal` | `packages/playerglobal` | renderer, graphics, scene, swf-loader, avm2 |
-| `@afterswf/embed` | `packages/embed` | all of the above, bundled into its `dist/`; part of `@afterswf/afterswf` |
-| `@afterswf/react` | `packages/react` | embed; part of `@afterswf/afterswf` |
-| `@afterswf/afterswf` | the root (`pnpm release afterswf`) | embed and react, built into `dist/` |
-
-`dist/react.mjs` loads the player from `@afterswf/afterswf@<version>` on jsDelivr by default, with the
-root package.json's version built in, so `pnpm release afterswf` rebuilds `dist/` when it bumps that
-version. If you change it by hand, run `pnpm dist` and commit `dist/` with it.
+`dist/react.mjs` loads the player from `@afterswf/afterswf@<version>` on jsDelivr by default, and the
+player reports that version too (embed's build takes it from the root package.json), so
+`pnpm release afterswf` rebuilds `dist/` when it bumps the version. If you change it by hand, run
+`pnpm build` and commit `dist/` with it.
 
 You need to be logged in to npm (`npm whoami`) as a member of the `afterswf` organisation.
 
@@ -44,53 +32,38 @@ Then test against real content, e.g. the reference app described in [AGENTS.md](
 pnpm release
 ```
 
-lists each package's version here and on npm, and the commits in its folder since its last tag.
+lists `@afterswf/afterswf`'s version here and on npm, and the number of commits since its last release.
 
 ## 4. Publish
 
 From a clean working tree on `main`:
 
 ```sh
-git checkout -- dist                # if a build has changed it: pnpm release afterswf rebuilds it
-pnpm release scene avm1 afterswf    # the packages to release, in any order
+git checkout -- dist        # if a build has changed it: pnpm release afterswf rebuilds it
+pnpm release afterswf
 git push --follow-tags
 ```
 
-`pnpm release` publishes the packages you name in dependency order. For each one, if its current version is
-already on npm, it first bumps the patch version with `npm version patch --no-git-tag-version`, which runs
-the package's `preversion` and `version` scripts (the forks' commit `index.ts` and build; embed's builds
-and adds the commits since its last release to `HISTORY.txt`). For `@afterswf/afterswf` (and embed and
-react), it then rebuilds the top-level `dist/`. It commits all that as `<name>@<version>`, tags the release `<name>@<version>`, e.g.
-`@afterswf/scene@0.13.333`, and runs `pnpm publish`, whose `prepublishOnly` builds the package again
-(builds are reproducible, so npm gets the same files as `dist/`). A version that isn't on npm yet, such as
-one you've bumped by hand (`npm version minor --no-git-tag-version` for a breaking change, then commit it)
-or one left by a failed publish, is published as it is; for `@afterswf/afterswf`, run `pnpm build` and
-commit `dist/` with it.
+If the current version is already on npm, `pnpm release afterswf` first bumps the patch version with
+`npm version patch --no-git-tag-version`, builds embed as a release (which adds the commits since the last
+release to `packages/embed/HISTORY.txt`) and react, and rebuilds `dist/`. It commits all that as
+`@afterswf/afterswf@<version>`, tags it the same, and runs `pnpm publish`. A version that isn't on npm
+yet, such as one you've bumped by hand (`npm version minor --no-git-tag-version` for new features, then
+`pnpm build` and commit `dist/` with it) or one left by a failed publish, is published as it is.
 
-`pnpm release --dry-run <packages>` bumps, commits and tags nothing, and runs `pnpm publish --dry-run`.
+`pnpm release --dry-run afterswf` bumps, commits and tags nothing, and runs `pnpm publish --dry-run`.
 Other options, such as `--otp=123456` or `--no-git-checks`, are passed on to `pnpm publish`.
-
-Publish with pnpm 12 or later, which `packageManager` in the root `package.json` selects. Each package's
-`prepublishOnly` refuses anything else: `npm publish` would ship the `workspace:` specs in package.json
-as they are, so the package couldn't be installed, and pnpm 11 mangles the aliased ones in
-`peerDependencies`.
 
 ## Versions
 
-The forks follow upstream's version numbers. When merging upstream, if `version` conflicts in
-`package.json`, keep whichever is higher, ours or upstream's, so versions never go backwards. Don't add
-suffixes such as `-afterswf.1`: they make pre-release versions, which sort before the version they're
-based on and which version ranges such as `^0.13.325` don't match.
+`@afterswf/afterswf` follows [semver](https://semver.org) on its own.
 
-The forks' `peerDependencies` on each other look like
-`"@awayjs/scene": "workspace:@afterswf/scene@^0.13.332"`, which pnpm publishes as
-`"npm:@afterswf/scene@^0.13.332"`, so consumers have to satisfy that range from npm. If a package now needs
-a newer version of another, raise that minimum, and release the other package first: `pnpm release`
-refuses to publish a package whose peer ranges nothing on npm satisfies, unless it's releasing that peer
-in the same run. Their `devDependencies` (`workspace:@afterswf/scene@^`) are published with the current
-version, but don't affect anyone installing them.
+The forks keep upstream's version numbers, although they're no longer released. When merging upstream, if
+`version` conflicts in `package.json`, keep whichever is higher, ours or upstream's. Their
+`peerDependencies` on each other (`"@awayjs/scene": "workspace:@afterswf/scene@^0.13.332"`) only link the
+workspace packages, so their minimums don't need to be kept up to date.
 
-## Check them
+## Check it
 
 ```sh
 npm view @afterswf/afterswf version

@@ -1,6 +1,7 @@
 {
   "name": "@afterswf/graphics",
   "version": "0.5.104",
+  "private": true,
   "description": "AwayJS graphics classes",
   "main": "bundle/awayjs-graphics.umd.js",
   "module": "dist/index.js",

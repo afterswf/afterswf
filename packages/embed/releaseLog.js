@@ -5,13 +5,14 @@ function git (args, cwd) {
     return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim();
 }
 
-// The commits in each bundled package of this monorepo since embed's previous release (its latest
-// @afterswf/embed@* tag, or embed/v* from before the monorepo), for HISTORY.txt. Packages from npm have
+// The commits in each bundled package of this monorepo since the previous release (the latest
+// @afterswf/afterswf@* tag, or @afterswf/embed@* or embed/v* from when embed was released separately), for
+// HISTORY.txt. Packages from npm have
 // no commits here, so they're left out.
 export async function releaseLog (reposList = []) {
     let since = '';
     try {
-        since = git(['describe', '--tags', '--abbrev=0', '--match', '@afterswf/embed@*', '--match', 'embed/v*', 'HEAD'], '.');
+        since = git(['describe', '--tags', '--abbrev=0', '--match', '@afterswf/afterswf@*', '--match', '@afterswf/embed@*', '--match', 'embed/v*', 'HEAD'], '.');
     } catch {
         // no release yet
     }

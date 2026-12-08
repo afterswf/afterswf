@@ -1,6 +1,7 @@
 {
   "name": "@afterswf/scene",
   "version": "0.13.332",
+  "private": true,
   "description": "AwayJS scene classes",
   "main": "bundle/awayjs-scene.umd.js",
   "module": "dist/index.js",

@@ -4,7 +4,8 @@ AfterSWF is [Mesmotronic](https://mesmotronic.com)'s Flash player for modern bro
 Adobe Flash Player and SWFObject, built on forks of [AwayFL](https://github.com/awayfl) and
 [AwayJS](https://github.com/awayjs). Until December 2026 each package lived in its own repo; they were
 consolidated here with their full histories, and this repo is where all of them are developed and released.
-The player and React component are published as `@afterswf/afterswf` (the root package.json, from `dist/`).
+The player and React component are published as `@afterswf/afterswf` (the root package.json, from `dist/`),
+which bundles all the others: the packages in `packages/` are private, so they're never published on their own.
 
 `packages/embed/AGENTS.md` has notes on the embed script itself (its source layout, build gotchas and
 publishing).
@@ -40,11 +41,11 @@ The packages keep importing upstream's names (`@awayjs/scene`, `@awayfl/swf-load
 unforked packages that import those names get the forks too. Each package.json points the names at the
 workspace packages with pnpm aliases:
 
-- `devDependencies`: `"@awayjs/scene": "workspace:@afterswf/scene@^"`. pnpm links `packages/scene`, and
-  publishing turns this into `"npm:@afterswf/scene@^<current version>"`.
-- `peerDependencies`: `"@awayjs/scene": "workspace:@afterswf/scene@^0.13.332"`, published as
-  `"npm:@afterswf/scene@^0.13.332"`. The minimum is explicit, because pnpm publishes `@^` here as `@*`.
-  pnpm 11 mangles these specs when publishing, so `packageManager` pins pnpm 12.
+- `devDependencies`: `"@awayjs/scene": "workspace:@afterswf/scene@^"`, which pnpm links to `packages/scene`.
+- `peerDependencies`: `"@awayjs/scene": "workspace:@afterswf/scene@^0.13.332"`, as upstream lists them as
+  peers. The packages are private, so these are never published; if one were, pnpm 12 would publish this
+  as `"npm:@afterswf/scene@^0.13.332"` (the minimum is explicit, because pnpm publishes `@^` here as `@*`,
+  and pnpm 11 mangles these specs).
 - embed bundles everything, so it only has `devDependencies`. react uses `"@afterswf/embed": "workspace:^"`.
 
 Rules:
@@ -78,8 +79,7 @@ pnpm release          # what's changed since each package's last release (see RE
 - embed's rollup bundles each fork's `dist/` (its `package.json#module`), not `lib/`. After editing a
   fork's `lib/**/*.ts`, rebuild its `dist/` (`pnpm build:libs`, or `pnpm --filter @afterswf/scene watch`)
   before rebuilding embed.
-- **Build output**: each package's own (`packages/*/dist/`, the forks' `bundle/`) is ignored, and npm packs
-  it from the build. The top-level `dist/` is committed: `scripts/build-dist.mjs` assembles it from embed's
+- **Build output**: each package's own (`packages/*/dist/`, the forks' `bundle/`) is ignored. The top-level `dist/` is committed: `scripts/build-dist.mjs` assembles it from embed's
   and react's `dist/`, with just what a page needs (`embed.js`, `embed.mjs`, `react.mjs`, `loader.js`,
   `runtime.js`, `assets/` and `.d.mts` types; no source maps). `react.mjs` is react's `index.js` bundled
   with `@afterswf/embed` imported as `./embed.mjs`, and it loads the player's files from jsDelivr
@@ -93,19 +93,21 @@ pnpm release          # what's changed since each package's last release (see RE
   means the code changed. Keep it that way: nothing date- or machine-dependent in the bundles (the
   runtime's console banner had a build date, now dropped), and embed's commonjs plugin uses
   `strictRequires: true`, as the default `'auto'` races, wrapping core-js-pure's modules differently from
-  one build to the next. Embed's `HISTORY.txt` only gets an entry from a release build (its `version`
-  script runs `npm run build -- --release`); `dist/HISTORY.txt` and `VERSIONS.txt` (which has a build
-  date) are only in the npm package.
+  one build to the next. Embed's `HISTORY.txt` only gets an entry from a release build (`npm run build
+  -- --release`, which `pnpm release afterswf` runs), and its `dist/HISTORY.txt` and `VERSIONS.txt` (which
+  has a build date) aren't in the top-level `dist/`. Embed's build takes its version (the `VERSION` export,
+  the console banner and react's jsDelivr URL) from the root package.json, not its own.
 - The packages' scripts still say `npm run ...`, as upstream's do (to keep upstream merges simple). They work
   under pnpm; npm warns about the unknown `manage-package-manager-versions` config, which is harmless.
 - No CI is set up.
 
 ## Releasing
 
-See [RELEASING.md](./RELEASING.md). In short, `pnpm release <package> ...` bumps the version if it's
-already on npm, commits and tags `<name>@<version>` (e.g. `@afterswf/scene@0.13.333`) and publishes, in
-dependency order; then `git push --follow-tags`. Never `npm publish`: it would ship the `workspace:`
-specs as they are, and `prepublishOnly` refuses it.
+See [RELEASING.md](./RELEASING.md). Only the root package, `@afterswf/afterswf`, is published: every
+package in `packages/` is `"private": true`, and `pnpm release` and their `prepublishOnly` refuse them.
+`pnpm release afterswf` bumps the version if it's already on npm, rebuilds and commits `dist/`, tags
+`@afterswf/afterswf@<version>` and publishes; then `git push --follow-tags`. Don't `npm publish`, which
+would skip all that.
 
 ## History and tags
 
@@ -115,8 +117,8 @@ specs as they are, and `prepublishOnly` refuses it.
   changed in the process, including upstream's: commits here have different IDs from the same commits in
   awayfl/awayjs and the former afterswf repos.
 - Tags from those repos were imported with a `<folder>/` prefix (`scene/v0.13.326`). They mark
-  upstream's releases and the old afterswf releases alike. New releases are tagged `<name>@<version>`
-  (`@afterswf/scene@0.13.333`).
+  upstream's releases and the old afterswf releases alike. Releases are now tagged
+  `@afterswf/afterswf@<version>`.
 - The former repos' `dev` and `fix/*`/`feat/*` branches had all been merged into `main` already, so only
   `main` was imported.
 - Before the import, each fork's `main` was brought up to date with upstream (the table above), resolving
@@ -177,8 +179,8 @@ To fork another AwayFL or AwayJS package (e.g. `@awayjs/view`):
    `git filter-repo --to-subdirectory-filter packages/view --tag-rename ':view/'`.
 2. Merge it in with `git merge --allow-unrelated-histories`, and add it to the table above (with the
    upstream commit you started from).
-3. Rename it `@afterswf/<name>`, and set its `repository`, `bugs`, `homepage`, scripts and
-   `prepublishOnly` like the other forks'.
+3. Rename it `@afterswf/<name>`, make it `"private": true`, and set its `repository`, `bugs`, `homepage`,
+   scripts and `prepublishOnly` like the other forks'.
 4. Point every package that uses it (its upstream name, in `peerDependencies` and `devDependencies`) at
    `workspace:@afterswf/<name>@...`, including embed. Delete its old lockfile and run `pnpm install`.
 
@@ -218,7 +220,7 @@ are in [packages/embed/README.md](./packages/embed/README.md).
   its source) has `Line.draw(..., alpha:Number = 100)`, so its chart labels came out cyan (`#00A0C6` × 100)
   and white (`#F0037F` × 100, invisible).
 - **swf-loader**: no fixes yet; it was only renamed and wired in.
-- **All forks**: renamed `@afterswf/*`, peer/dev dependencies point at each other, `prepare` builds
+- **All forks**: renamed `@afterswf/*` and private, peer/dev dependencies point at each other, `prepare` builds
   `dist/` (so linked installs work), UMD bundles keep every `@awayjs`/`@awayfl` package external
   (playerglobal's didn't for scene, which broke its build), no `postversion` push/publish, and a README
   section explaining the fork.

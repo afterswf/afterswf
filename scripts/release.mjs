@@ -1,19 +1,21 @@
-// Publishes workspace packages to npm, in dependency order.
+// Publishes packages to npm, in dependency order. Only the root package, @afterswf/afterswf, is public:
+// the packages in packages/ are private, as it bundles them into dist/, so they're refused here (and by
+// their prepublishOnly). The rest of this still handles workspace packages, in case one is made public.
 //
-//   pnpm release                      lists each package's version, npm's latest and the commits since its last tag
-//   pnpm release scene avm1           releases those packages (folder names or package names)
+//   pnpm release                      lists each public package's version, npm's latest and the commits since its last tag
 //   pnpm release afterswf             releases the root package, @afterswf/afterswf, which publishes dist/
-//   pnpm release --dry-run scene      shows what would happen, changing nothing
+//   pnpm release --dry-run afterswf   shows what would happen, changing nothing
 //
 // Any other --options are passed on to `pnpm publish` (e.g. --otp=123456, --no-git-checks).
 //
 // For each package: if its version is already on npm, the patch version is bumped first with
-// `npm version patch --no-git-tag-version`, which runs the package's preversion and version scripts (the
-// forks' version script commits index.ts and builds; embed's builds and stages HISTORY.txt). For embed and
-// react and the root package, the top-level dist/ is rebuilt (scripts/build-dist.mjs) and staged too. package.json and anything
-// staged are then committed as "<name>@<version>". Every release is tagged
-// "<name>@<version>" (e.g. @afterswf/scene@0.13.333); the "<folder>/v<version>" tags came from the
-// separate repos' histories. Push afterwards with `git push --follow-tags`.
+// `npm version patch --no-git-tag-version`, which runs the package's preversion and version scripts. For the
+// root package, embed is then built as a release (adding the commits since the last release to its
+// HISTORY.txt), and the top-level dist/ is rebuilt (scripts/build-dist.mjs); both are staged.
+// package.json and anything staged are then committed as "<name>@<version>". Every release is tagged
+// "<name>@<version>" (e.g. @afterswf/afterswf@1.0.1); the "<folder>/v<version>" and @afterswf/<name>@*
+// tags came from the separate repos and from releasing the packages separately. Push afterwards with
+// `git push --follow-tags`.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -28,14 +30,14 @@ const run = (cmd, cmdArgs, cwd = root, stdio = 'pipe') =>
 	execFileSync(cmd, cmdArgs, { cwd, encoding: 'utf8', stdio: stdio === 'inherit' ? 'inherit' : ['ignore', 'pipe', 'pipe'] })?.trim();
 const tryRun = (...a) => { try { return run(...a); } catch { return ''; } };
 
-// dir is the folder in packages/, or '.' for the root package, which publishes dist/ (its src, for
-// counting changes), so it's released after embed and react, which rebuild it
+// dir is the folder in packages/, or '.' for the root package, which publishes dist/, built from all of
+// them (so its src, for counting changes, is the whole repo), and is ordered after embed and react
 const pkgPath = (dir) => (dir === '.' ? root : path.join(root, 'packages', dir));
 const readManifest = (dir) => JSON.parse(readFileSync(path.join(pkgPath(dir), 'package.json'), 'utf8'));
 const packages = readdirSync(path.join(root, 'packages'))
 	.filter((dir) => existsSync(path.join(root, 'packages', dir, 'package.json')))
 	.map((dir) => ({ dir, src: `packages/${dir}`, after: [], manifest: readManifest(dir) }));
-packages.push({ dir: '.', alias: 'afterswf', src: 'dist', after: ['@afterswf/embed', '@afterswf/react'], manifest: readManifest('.') });
+packages.push({ dir: '.', alias: 'afterswf', src: '.', after: ['@afterswf/embed', '@afterswf/react'], manifest: readManifest('.') });
 const byName = new Map(packages.map((p) => [p.manifest.name, p]));
 
 // the workspace packages a spec such as "workspace:@afterswf/scene@^0.13.332" or "workspace:^" points at
@@ -63,15 +65,14 @@ const visit = (p, seen = new Set()) => {
 };
 packages.forEach((p) => visit(p));
 
-// the top-level dist/ is built from these packages' output, and committed with their releases; the root
-// package's too, as react.mjs's default runtimeBaseUrl is that package's version on jsDelivr
-const DIST_SOURCES = ['embed', 'react', '.'];
-const updateDist = (dir) => {
-	// embed's version script has just built it; otherwise dist/ could get a stale build of it
-	if (dir !== 'embed') run('pnpm', ['--filter', '@afterswf/embed', 'run', 'build'], root, 'inherit');
+// the top-level dist/ is built from embed's and react's output, and committed with the root package's
+// releases, as react.mjs's default runtimeBaseUrl is that package's version on jsDelivr; embed's release
+// build adds the commits since the last release to its HISTORY.txt
+const updateDist = () => {
+	run('pnpm', ['--filter', '@afterswf/embed', 'run', 'build', '--release'], root, 'inherit');
 	run('pnpm', ['--filter', '@afterswf/react', 'run', 'build'], root, 'inherit');
 	run('node', ['scripts/build-dist.mjs'], root, 'inherit');
-	run('git', ['add', '-A', 'dist']);
+	run('git', ['add', '-A', 'dist', 'packages/embed/HISTORY.txt']);
 };
 
 const onNpm = (name, range) => tryRun('npm', ['view', `${name}@${range}`, 'version', '--json']) !== '';
@@ -95,6 +96,7 @@ if (requested.length === 0) {
 const selected = requested.map((r) => {
 	const p = byName.get(r) ?? packages.find((x) => x.dir === r || x.alias === r);
 	if (!p) throw new Error(`no package called ${r}; use a folder name in packages/, a package name or afterswf`);
+	if (p.manifest.private) throw new Error(`${p.manifest.name} is private, as it's bundled into @afterswf/afterswf: release afterswf`);
 	return p;
 });
 const toRelease = ordered.filter((p) => selected.includes(p));
@@ -114,13 +116,13 @@ for (const p of toRelease) {
 
 	if (onNpm(name, version)) {
 		if (dryRun) {
-			console.log(`${name}@${version} is on npm, so its patch version would be bumped${DIST_SOURCES.includes(p.dir) ? ' and dist/ rebuilt' : ''}`);
+			console.log(`${name}@${version} is on npm, so its patch version would be bumped${p.dir === '.' ? ' and dist/ rebuilt' : ''}`);
 		} else {
 			console.log(`${name}@${version} is on npm, so bumping its patch version`);
 			run('npm', ['version', 'patch', '--no-git-tag-version'], cwd, 'inherit');
 			version = readManifest(p.dir).version;
 			run('git', ['add', 'package.json'], cwd);
-			if (DIST_SOURCES.includes(p.dir)) updateDist(p.dir);
+			if (p.dir === '.') updateDist();
 			run('git', ['commit', '-m', `${name}@${version}`], cwd);
 		}
 	}
